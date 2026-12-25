@@ -197,10 +197,11 @@ function suggestedCourse(text, program) {
 const courseKey = value => normalize(value).replace(/[·･.,()\-]/g, "");
 
 function recentOfferingNote(course) {
-  const recent = courseSchedules[course?.id]?.recent;
-  return recent ? "최근 개설 " + recent : "";
+  const schedule = courseSchedules[course?.id];
+  if (schedule?.recent) return "최근 개설 " + schedule.recent;
+  if (schedule?.offeringNotice) return schedule.offeringNotice;
+  return ["required", "designated", "elective"].includes(course?.group) ? "최근 개설 미확인" : "";
 }
-
 function courseNotes(course, note) {
   return [note, recentOfferingNote(course)].filter(Boolean).join("\n");
 }
@@ -1126,7 +1127,7 @@ function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus}) {
   });
 }
 
-function refresh() {
+function refresh() {  
   const planned = allEntries();
   const degree = degreeCourses(planned);
   renderPlan(degree.rows);

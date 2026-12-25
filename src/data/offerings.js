@@ -42,30 +42,37 @@ export const courseSchedules = {
   "roadmap-32": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, // 통계학
   "roadmap-33": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, // 통계학실험
   "roadmap-40": { terms: [5, 7, 9] }, // 공학개론
-  "roadmap-41": { terms: [5, 7, 9, 11] }, // 논리설계 및 실험
-  "roadmap-42": { terms: [5, 7, 9] }, // 기초전자기학 및 연습
-  "roadmap-43": { terms: [7, 9, 11] }, // 기초전자회로 및 실험
-  "roadmap-44": { terms: [5, 7] }, // 기초회로이론 및 실험
-  "roadmap-45": { terms: [5, 9] }, // 전기정보세미나1
-  "roadmap-46": { terms: [7, 11, 15] }, // 전기정보세미나2
-  "roadmap-47": { terms: [11, 13, 15] }, // 전기정보세미나3
-  "roadmap-48": { terms: [11, 13, 15] }, // 전기공학설계프로젝트
-  "roadmap-49": { terms: [7, 9, 11] }, // 신호 및 시스템
-  "roadmap-50": { terms: [3, 5, 7, 9] }, // 프로그래밍방법론
-  "roadmap-51": { terms: [3, 5] }, // 창의공학설계
-  "roadmap-52": { terms: [9, 13] }, // 전자기학
-  "roadmap-53": { terms: [11, 15] }, // 아날로그전자회로
-  "roadmap-54": { terms: [7, 9, 11] }, // 전력 및 에너지시스템의 기초
-  "roadmap-55": { terms: [9] }, // 컴퓨터조직론
-  "roadmap-56": { terms: [9] }, // 양자역학의 응용
-  "roadmap-57": { terms: [11, 15] }, // 전기에너지변환
-  "roadmap-58": { terms: [11] }, // 제어공학개론
-  "roadmap-59": { terms: [11] }, // 반도체소자
-  "roadmap-60": { terms: [5, 7, 9] }, // 확률변수 및 확률과정의 기초
-  "roadmap-61": { terms: [11, 15] }, // 디지털 시스템 설계 및 실험
-  "roadmap-62": { terms: [11, 15] }, // 통신의 기초
-  "roadmap-63": { terms: [7, 11, 15] }, // 자료구조의 기초
-  "roadmap-64": { terms: [11, 15] }, // 생체전기정보공학
+  // 전기·정보공학부 권장 로드맵 및 2026학년도 학사 교과목 수강 안내.
+  // https://ece.snu.ac.kr/community/academics?bbsidx=57374&md=v
+  // 최근 개설은 서울대 LikeSNU 강의상세에서 과목번호와 개설학기를 대조했습니다.
+  // https://likesnu.snu.ac.kr/usr/course/courseDetail.do
+  // 고급 이동통신 시스템의 이해의 하계 개설은 https://aicom.snu.ac.kr/calendar 에서 확인했습니다.
+  "roadmap-40": { terms: [5, 7], offeringNotice: "최근 개설은 개론 과목별로 확인" }, // 공학개론
+  "roadmap-41": { terms: [7], recent: "2026-2학기" }, // 논리설계 및 실험
+  "roadmap-42": { terms: [7], recent: "2026-2학기" }, // 기초전자기학 및 연습
+  "roadmap-43": { terms: [9], recent: "2026-1학기" }, // 기초전자회로 및 실험
+  "roadmap-44": { terms: [5], recent: "2026-1학기" }, // 기초회로이론 및 실험
+  "roadmap-45": { terms: [5], recent: "2026-1학기" }, // 전기정보세미나1
+  "roadmap-46": { terms: [11], recent: "2026-2학기" }, // 전기정보세미나2
+  "roadmap-47": { terms: [13, 15], recent: "2026-2학기" }, // 전기정보세미나3
+  "roadmap-48": { terms: [13, 15], recent: "2026-2학기" }, // 전기공학설계프로젝트
+  "roadmap-49": { terms: [9], recent: "2026-1학기" }, // 신호 및 시스템
+  "roadmap-50": { terms: [5], recent: "2026-2학기" }, // 프로그래밍방법론
+  "roadmap-51": { terms: [3] }, // 창의공학설계
+  "roadmap-52": { terms: [9], recent: "2026-1학기" }, // 전자기학
+  "roadmap-53": { terms: [11], recent: "2026-2학기" }, // 아날로그전자회로
+  "roadmap-54": { terms: [9], recent: "2026-1학기" }, // 전력 및 에너지시스템의 기초
+  "roadmap-55": { terms: [9], recent: "2026-1학기" }, // 컴퓨터조직론
+  "roadmap-56": { terms: [9], recent: "2026-1학기" }, // 양자역학의 응용
+  "roadmap-57": { terms: [11], recent: "2026-2학기" }, // 전기에너지변환
+  "roadmap-58": { terms: [11], recent: "2026-2학기" }, // 제어공학개론
+  "roadmap-59": { terms: [11], recent: "2026-2학기" }, // 반도체소자
+  "roadmap-60": { terms: [7], recent: "2026-2학기" }, // 확률변수 및 확률과정의 기초
+  "roadmap-61": { terms: [11], recent: "2026-2학기" }, // 디지털 시스템 설계 및 실험
+  "roadmap-62": { terms: [11], recent: "2026-2학기" }, // 통신의 기초
+  "roadmap-63": { terms: [7], recent: "2026-2학기" }, // 자료구조의 기초
+  "roadmap-64": { terms: [11], recent: "2026-2학기" }, // 생체전기정보공학
+  "M2608.003200": { terms: [7, 11], recent: "2026-2학기" }, // 회로 이론 및 실험
   "roadmap-82": { terms: [1] }, // 관악모둠강좌: 공동체
   "roadmap-83": { terms: [3] }, // 학생자율세미나: 거주와 배움
   "V10.101": { terms: [1, 3, 5, 7, 9, 11, 13, 15] }, // 베리타스 강좌 1: 기후위기와 인류
@@ -122,43 +129,44 @@ export const courseSchedules = {
   "V30.119": { terms: [1, 3, 5, 7, 9, 11, 13, 15] }, // 베리타스 실천: 평등의 물리학
   "V30.120": { terms: [1, 3, 5, 7, 9, 11, 13, 15] }, // 베리타스 실천: 음식과 회복 프로젝트
   "V30.121": { terms: [1, 3, 5, 7, 9, 11, 13, 15] }, // 베리타스 실천: 요리 속의 과학
-  "elective-3": { terms: [11, 15] }, // 전력전자공학
-  "elective-4": { terms: [13] }, // 통신시스템
-  "elective-5": { terms: [13] }, // 로봇공학개론
-  "elective-7": { terms: [13] }, // 디지털신호처리의 기초
-  "elective-8": { terms: [15] }, // 지능시스템개론
-  "elective-10": { terms: [15] }, // 전파공학
-  "elective-11": { terms: [13, 15] }, // 최신제어기법
-  "elective-12": { terms: [13, 15] }, // 전력시장이론
-  "elective-13": { terms: [15] }, // 네트워크 프로토콜 설계 및 실습
-  "elective-14": { terms: [13] }, // 나노소자의 기초
+  "elective-3": { terms: [11], recent: "2026-2학기" }, // 전력전자공학
+  "elective-4": { terms: [13], recent: "2026-1학기" }, // 통신시스템
+  "elective-5": { terms: [13], recent: "2026-1학기" }, // 로봇공학개론
+  "elective-7": { terms: [13], recent: "2026-1학기" }, // 디지털신호처리의 기초
+  "elective-8": { terms: [15], recent: "2026-2학기" }, // 지능시스템개론
+  "elective-9": { terms: [15], offeringNotice: "최근 개설 미확인 · 2026학년도 미개설 (학부 공지)" }, // 전기기기 및 제어
+  "elective-10": { terms: [13], recent: "2025-2학기" }, // 전파공학 (2026학년도 미개설)
+  "elective-11": { terms: [13], recent: "2026-1학기" }, // 최신제어기법
+  "elective-12": { terms: [15], recent: "2026-2학기" }, // 전력시장이론
+  "elective-13": { terms: [15], recent: "2026-2학기" }, // 네트워크 프로토콜 설계 및 실습
+  "elective-14": { terms: [13], recent: "2026-1학기" }, // 나노소자의 기초
   "elective-15": { terms: [13, 15] }, // 전자물리특강
-  "elective-16": { terms: [15] }, // 디지털집적회로의 기초
-  "elective-17": { terms: [15] }, // 광전자공학
-  "elective-18": { terms: [15] }, // 생체계측
-  "elective-19": { terms: [15] }, // 유기전자소자
-  "elective-20": { terms: [13] }, // 마이크로나노시스템 기술개론
-  "elective-21": { terms: [13] }, // 아날로그 집적회로
-  "elective-22": { terms: [13] }, // 운영체제의 기초
-  "elective-23": { terms: [13] }, // 임베디드시스템설계
-  "elective-24": { terms: [15] }, // 컴파일러의 기초
-  "elective-25": { terms: [11] }, // 데이터통신망의기초
-  "elective-26": { terms: [11] }, // 알고리즘의 기초
-  "elective-27": { terms: [13] }, // 컴퓨터비전의 기초
-  "elective-28": { terms: [13] }, // 전자물리의 기초
-  "elective-29": { terms: [13] }, // 인공지능 하드웨어 설계프로젝트
-  "elective-30": { terms: [13] }, // 인공지능 반도체 소자 설계 설계프로젝트
-  "elective-31": { terms: [13] }, // 인공지능 반도체 회로 설계 설계프로젝트
-  "elective-32": { terms: [13] }, // 인공지능시스템 설계 프로젝트
-  "elective-33": { terms: [13] }, // 정보 이론
-  "elective-34": { terms: [7] }, // 전기시스템 선형대수
-  "elective-35": { terms: [11] }, // 컴퓨터 시스템 프로그래밍
-  "elective-36": { terms: [13] }, // 고급 이동통신 시스템의 이해
-  "elective-37": { terms: [13] }, // 이동통신 표준 및 상용망의 이해
-  "elective-38": { terms: [13] }, // 기계학습 기초
+  "elective-16": { terms: [15], recent: "2026-2학기" }, // 디지털집적회로
+  "elective-17": { terms: [15], recent: "2026-2학기" }, // 광전자공학
+  "elective-18": { terms: [15], recent: "2026-2학기" }, // 생체계측
+  "elective-19": { terms: [15], recent: "2026-2학기" }, // 유기전자소자
+  "elective-20": { terms: [13], recent: "2026-1학기" }, // 마이크로나노시스템 기술개론
+  "elective-21": { terms: [13], recent: "2026-1학기" }, // 아날로그 집적회로
+  "elective-22": { terms: [13], recent: "2026-1학기" }, // 운영체제의 기초
+  "elective-23": { terms: [13], recent: "2026-1학기" }, // 임베디드시스템설계
+  "elective-24": { terms: [15], recent: "2026-2학기" }, // 컴파일러의 기초
+  "elective-25": { terms: [11], recent: "2026-2학기" }, // 데이터통신망의 기초
+  "elective-26": { terms: [9], recent: "2026-2학기" }, // 알고리즘의 기초
+  "elective-27": { terms: [13], recent: "2026-1학기" }, // 컴퓨터비전의 기초
+  "elective-28": { terms: [13], recent: "2026-2학기" }, // 전자물리의 기초
+  "elective-29": { terms: [13], recent: "2026-1학기" }, // 인공지능 하드웨어 설계프로젝트
+  "elective-30": { terms: [13], recent: "2026-2학기" }, // 인공지능 반도체 소자 설계 설계프로젝트
+  "elective-31": { terms: [13], recent: "2026-2학기" }, // 인공지능 반도체 회로 설계 설계프로젝트
+  "elective-32": { terms: [13], recent: "2026-2학기" }, // 인공지능시스템 설계 프로젝트
+  "elective-33": { terms: [13], recent: "2026-1학기" }, // 정보 이론
+  "elective-34": { terms: [7], recent: "2026-2학기" }, // 전기시스템 선형대수
+  "elective-35": { terms: [11], recent: "2026-2학기" }, // 컴퓨터 시스템 프로그래밍
+  "elective-36": { terms: [13], recent: "2026년 여름계절학기" }, // 고급 이동통신 시스템의 이해
+  "elective-37": { terms: [13], recent: "2026-2학기" }, // 이동통신 표준 및 상용망의 이해
+  "elective-38": { terms: [13], recent: "2026-1학기" }, // 기계학습 기초
   "elective-39": { terms: [7] }, // 중급 프로젝트
   "elective-40": { terms: [9] }, // 인공지능을 이용한 영상 객체 인식
-
+  "M2177.004300": { terms: [15], recent: "2026-2학기" }, // 딥러닝의 기초
   // 혁신공유학부 개설 공지 기준. 배치 학기(terms) 대신 실제 개설 이력만 기록합니다.
   // https://www.disu.ac.kr/community/notice?bbsidx=8523&md=v
   // https://www.disu.ac.kr/community/notice?bbsidx=8758&md=v
