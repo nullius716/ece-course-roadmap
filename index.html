@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전기과 수강신청 로드맵</title>
+<link rel="stylesheet" href="./src/styles.css">
+
+</head>
+<body>
+<header class="sheet-bar">
+  <div class="sheet-bar-inner">
+    <div class="site-brand">
+      <h1>전기과 수강신청 로드맵</h1>
+    </div>
+    <nav aria-label="화면 선택">
+      <a href="#mypage" data-screen-link="mypage" aria-controls="mypage">MyPage</a>
+      <a href="#plan" data-screen-link="plan" aria-controls="plan-screen" aria-current="page">수강계획표</a>
+      <a href="#courses" data-screen-link="courses" aria-controls="courses">과목선택표</a>
+      <a href="#references" data-screen-link="references" aria-controls="references">이수규정·권장 로드맵</a>
+    </nav>
+  </div>
+</header>
+<p id="save-error" role="status"></p>
+<main>
+<div id="plan-screen">
+  <div class="worksheet">
+  <section id="plan" aria-labelledby="plan-title">
+    <div class="scroll-sheet" role="region" aria-labelledby="plan-title" tabindex="0">
+      <table class="sheet-table plan-sheet">
+        <colgroup id="plan-columns"></colgroup>
+        <thead><tr><th class="sheet-title-cell" colspan="12"><h2 id="plan-title">수강 계획표</h2></th></tr></thead>
+        <tbody id="plan-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="audit" class="audit-area" aria-labelledby="audit-title" tabindex="-1">
+    <table class="sheet-table audit-top">
+      <colgroup><col style="width:41%"><col style="width:59%"></colgroup>
+      <tbody>
+        <tr class="basis"><td colspan="2">전기·정보공학부 · 2025학번 이수규정</td></tr>
+      </tbody>
+      <tbody id="plan-program-rows"></tbody>
+      <tbody><tr><td colspan="2"><a class="program-settings-link" href="#mypage">MyPage에서 다전공 설정</a></td></tr></tbody>
+    </table>
+
+    <table class="sheet-table audit-sheet" aria-label="졸업 학점 조건 충족 여부">
+      <colgroup><col style="width:15%"><col style="width:34%"><col style="width:13%"><col style="width:19%"><col style="width:19%"></colgroup>
+      <thead>
+        <tr><th class="sheet-title-cell" colspan="5"><h2 id="audit-title">졸업 학점 조건 충족 여부</h2></th></tr>
+        <tr><th scope="col">영역</th><th scope="col">하위 영역</th><th scope="col">학점</th><th scope="col" colspan="2">학점 조건</th></tr>
+      </thead>
+      <tbody id="audit-rows"></tbody>
+    </table>
+  </section>
+
+  </div></div>
+
+  <section id="courses" aria-label="과목선택표" hidden>
+    <datalist id="free-course-list"></datalist>
+    <div id="program-course-lists"></div>
+    <div id="course-sheet">
+      <section id="general-courses" class="course-block scroll-sheet" aria-label="교양 과목" tabindex="0">
+        <table class="sheet-table course-sheet" id="general-table" aria-label="교양 과목 선택표"></table>
+      </section>
+      <section id="major-courses" class="course-block scroll-sheet" aria-label="전공 및 기타 과목" tabindex="0">
+        <table class="sheet-table course-sheet" id="major-table" aria-label="전공 및 기타 과목 선택표"></table>
+      </section>
+    </div>
+  </section>
+  <section id="references" aria-labelledby="references-title" hidden>
+    <div class="reference-intro">
+      <h2 id="references-title">이수규정·권장 로드맵</h2>
+      <nav class="reference-index" aria-label="자료 바로가기">
+        <a href="#recommended-roadmap">권장 로드맵</a>
+        <a href="#completion-rules">2025학번 이수규정</a>
+        <a href="#program-directory">다전공 교과목 안내</a>
+      </nav>
+    </div>
+
+    <article class="reference-card" id="recommended-roadmap" aria-labelledby="recommended-roadmap-title">
+      <div class="reference-heading">
+        <h3 id="recommended-roadmap-title">전기·정보공학부 권장 로드맵</h3>
+        <div class="reference-actions">
+          <button class="plain-button reference-zoom" type="button" data-reference-zoom aria-controls="roadmap-preview">확대</button>
+          <a class="plain-button reference-original" data-reference-download="roadmap"
+             download="전기정보공학부 권장 로드맵.webp">이미지 원본 저장</a>
+        </div>
+      </div>
+      <div class="reference-preview scroll-sheet" id="roadmap-preview" role="region" aria-labelledby="recommended-roadmap-title" tabindex="0">
+        <img data-reference-src="roadmap" width="1861" height="2048" loading="lazy" decoding="async"
+             alt="전기·정보공학부 학생회 권장 로드맵. 학년과 학기별 과목 배치 및 선이수 관계가 표시되어 있습니다.">
+      </div>
+    </article>
+
+    <article class="reference-card" id="completion-rules" aria-labelledby="completion-rules-title">
+      <div class="reference-heading">
+        <h3 id="completion-rules-title">2025학번 전기·정보공학부 이수규정</h3>
+        <div class="reference-actions">
+          <button class="plain-button reference-zoom" type="button" data-reference-zoom aria-controls="completion-preview">확대</button>
+          <a class="plain-button reference-original" data-reference-download="rulesPdf"
+             download="2025학년도 이수규정_전기정보공학부.pdf">PDF 원본 저장</a>
+        </div>
+      </div>
+      <div class="reference-preview scroll-sheet" id="completion-preview" role="region" aria-labelledby="completion-rules-title" tabindex="0">
+        <img data-reference-src="rulesPreview" width="2453" height="1736" loading="lazy" decoding="async"
+             alt="2025학번 전기·정보공학부 졸업사정 이수과목 확인 카드. 교양·전공 이수요건과 전공선택 인정 기준이 담겨 있습니다.">
+      </div>
+    </article>
+    <article class="reference-card" id="program-directory" aria-labelledby="program-directory-title">
+      <div class="reference-heading"><h3 id="program-directory-title">다전공 교과목 안내</h3></div>
+      <table class="sheet-table program-directory" aria-labelledby="program-directory-title">
+        <thead><tr><th scope="col">학과·전공</th><th scope="col">교과목 안내</th></tr></thead>
+        <tbody id="program-directory-rows"></tbody>
+      </table>
+    </article>
+  </section>
+  <section id="mypage" aria-labelledby="mypage-title" hidden>
+    <h2 id="mypage-title">MyPage</h2>
+    <table class="sheet-table mypage-table" aria-label="수강계획 설정">
+      <colgroup><col style="width:36%"><col style="width:64%"></colgroup>
+      <tbody>
+        <tr>
+          <th scope="row"><label for="first-year-lnl">1학년 LnL</label></th>
+          <td><select id="first-year-lnl">
+            <option value="">선택</option>
+            <option value="yes">O</option>
+            <option value="no">X</option>
+          </select></td>
+        </tr>
+        <tr>
+          <th scope="row"><label for="fifth-year">5학년 여부</label></th>
+          <td><select id="fifth-year">
+            <option value="no">X</option>
+            <option value="yes">O</option>
+          </select></td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="sheet-table mypage-table mypage-gpa-table" aria-labelledby="gpa-term-title">
+      <colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup>
+      <thead>
+        <tr><th id="gpa-term-title" colspan="3">직전 두 정규학기 평점평균 3.3 이상</th></tr>
+        <tr><th scope="col">학년</th><th scope="col">1학기</th><th scope="col">2학기</th></tr>
+      </thead>
+      <tbody id="gpa-term-rows"></tbody>
+    </table>
+    <p class="screen-guide">유형과 학과를 선택하면 다전공 과목이 수강계획표와 과목선택표에 반영돼요.</p>
+    <table class="sheet-table mypage-table" aria-label="다전공 설정">
+      <colgroup><col style="width:36%"><col style="width:64%"></colgroup>
+      <thead>
+        <tr><th colspan="2">다전공</th></tr>
+        <tr><th scope="col">유형</th><th scope="col">학과명</th></tr>
+      </thead>
+      <tbody id="mypage-program-rows"></tbody>
+    </table>
+  </section>
+</main>
+<template id="course-table-header">
+      <colgroup>
+        <col class="area-col"><col class="sub-col"><col class="name-col">
+        <col class="credit-col"><col class="type-col"><col class="term-col">
+        <col class="sum-col"><col class="limit-col"><col class="note-col">
+      </colgroup>
+      <thead>
+        <tr><th class="sheet-title-cell" colspan="9">
+          <h2></h2>
+        </th></tr>
+        <tr class="columns">
+          <th colspan="2">구분</th><th>교과목명</th><th>학점</th><th>영역</th>
+          <th>학기</th><th>합산 학점</th><th>기준</th><th>비고</th>
+        </tr>
+      </thead>
+</template>
+
+<dialog id="course-editor" aria-labelledby="editor-name">
+  <form id="editor-form">
+    <div class="editor-title"><h2 id="editor-name"></h2></div>
+    <div class="editor-body">
+      <label>수강 학기<select id="editor-term"></select></label>
+      <label id="editor-area-label" hidden>학점 영역<select id="editor-area"></select></label>
+      <div class="editor-buttons">
+        <button type="button" id="editor-remove" class="plain-button">계획에서 빼기</button>
+        <button type="button" id="editor-cancel" class="plain-button">닫기</button>
+        <button type="submit" class="plain-button">적용</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
