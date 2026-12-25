@@ -37,40 +37,15 @@ const programs = programDefinitions.map(program => ({
   courseSchedule: programCourseSchedules[program.id]
 }));
 const programById = new Map(programs.map(program => [program.id, program]));
-for (const row of outsideRows) {
-  const key = keyFor(row);
-  const matches = programRows.filter(item => {
-    if (sameCourse(item.key, key)) return true;
-    const course = suggestedCourse(row.name, current.get(item.row.programId));
-    return course?.[2] && courseKey(course[2]) === item.key.code;
-  });
-  if (matches.length) outsideDuplicates.add(row.id);
-  const matched = matches.find(item =>
-    graduation.overlapProgramTypes.includes(current.get(item.row.programId)?.type));
-  if (!matched && matches.length) {
-    overlapStatus.set(row.id, "부전공과 타과전선 중 한쪽만 인정");
-    continue;
-  }
-  if (!row.overlap) continue;
-
-  const program = current.get(matched?.row.programId);
-  if (freePresetForName(row.name)?.excludedFromMajorElective) {
-    overlapStatus.set(row.id, "전정 전선 미인정");
-  } else if (!matched) {
-    overlapStatus.set(row.id, "복수·연합전공에 같은 과목 입력");
-  } else if (!row.credits || !matched.row.credits ||
-      !kindsFor(program).includes(selectedProgramKind(matched.row, program))) {
-    overlapStatus.set(row.id, "다전공 분류·학점 확인");
-  } else if (primaryKeys.some(primaryKey => sameCourse(primaryKey, matched.key))) {
-    overlapStatus.set(row.id, "전정 전공에 이미 반영");
-  } else if (sharedKeys.some(sharedKey => sameCourse(sharedKey, matched.key))) {
-    overlapStatus.set(row.id, "같은 과목에 이미 적용");
-  } else if (sharedOutside.length >= graduation.overlapCourseLimit) {
-    overlapStatus.set(row.id, "중복인정 " + graduation.overlapCourseLimit + "과목 초과");
-  } else {
-    sharedKeys.push(matched.key);
-    sharedOutside.push({...row, credits: matched.row.credits});
-    overlapStatus.set(row.id, "양쪽 반영 · 총학점 1회");
+for (const program of programs) {
+  if (!program.electivePrograms) continue;
+  const courseCodes = new Set(program.courses.map(course => course[2]));
+  for (const id of program.electivePrograms) {
+    for (const [name, credits, code, , aliases] of programById.get(id).courses) {
+      if (!code || courseCodes.has(code)) continue;
+      program.courses.push([name, credits, code, "elective", aliases]);
+      courseCodes.add(code);
+    }
   }
 }
 const freePresets = catalog.filter(course => course.group === "free");
@@ -281,26 +256,31 @@ function degreeCourses(planned) {
       return course?.[2] && courseKey(course[2]) === item.key.code;
     });
     if (matches.length) outsideDuplicates.add(row.id);
+    const matched = matches.find(item =>
+      graduation.overlapProgramTypes.includes(current.get(item.row.programId)?.type));
+    if (!matched && matches.length) {
+      overlapStatus.set(row.id, "부전공과 타과전선 중 한쪽만 인정");
+      continue;
+    }
     if (!row.overlap) continue;
 
-    const double = matches.find(item => current.get(item.row.programId)?.type === "double");
-    const program = current.get(double?.row.programId);
+    const program = current.get(matched?.row.programId);
     if (freePresetForName(row.name)?.excludedFromMajorElective) {
       overlapStatus.set(row.id, "전정 전선 미인정");
-    } else if (!double) {
-      overlapStatus.set(row.id, "복전 칸에 같은 과목을 입력");
-    } else if (!row.credits || !double.row.credits ||
-        !kindsFor(program).includes(selectedProgramKind(double.row, program))) {
-      overlapStatus.set(row.id, "복전 분류·학점 확인");
-    } else if (primaryKeys.some(primaryKey => sameCourse(primaryKey, double.key))) {
+    } else if (!matched) {
+      overlapStatus.set(row.id, "복수·연합전공에 같은 과목 입력");
+    } else if (!row.credits || !matched.row.credits ||
+        !kindsFor(program).includes(selectedProgramKind(matched.row, program))) {
+      overlapStatus.set(row.id, "다전공 분류·학점 확인");
+    } else if (primaryKeys.some(primaryKey => sameCourse(primaryKey, matched.key))) {
       overlapStatus.set(row.id, "전정 전공에 이미 반영");
-    } else if (sharedKeys.some(sharedKey => sameCourse(sharedKey, double.key))) {
+    } else if (sharedKeys.some(sharedKey => sameCourse(sharedKey, matched.key))) {
       overlapStatus.set(row.id, "같은 과목에 이미 적용");
     } else if (sharedOutside.length >= graduation.overlapCourseLimit) {
       overlapStatus.set(row.id, "중복인정 " + graduation.overlapCourseLimit + "과목 초과");
     } else {
-      sharedKeys.push(double.key);
-      sharedOutside.push({...row, credits: double.row.credits});
+      sharedKeys.push(matched.key);
+      sharedOutside.push({...row, credits: matched.row.credits});
       overlapStatus.set(row.id, "양쪽 반영 · 총학점 1회");
     }
   }
