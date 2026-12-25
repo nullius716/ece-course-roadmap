@@ -1058,7 +1058,7 @@ function renderCourseSheet() {
     const span = count + 1;
     const label = family === "outside" ? "타과 전선" : family === "program"
       ? program ? programLabel(program) : "전공 미지정 다전공 과목" : groups[family];
-    const note = family === "free" ? "(지성의 확장과 lnl 필수강좌는 여기에 포함)" : "";
+    const note = family === "free" ? "(lnl 필수강좌는 여기에 포함, 지성의 확장은 직접입력)" : "";
     const limit = family === "outside" ? "≤" + graduation.outsideElectiveLimit : program?.rule.total ? "≥" + program.rule.total : "—";
     const totalKey = manualSlotKey(family, program?.id);
     const rows = Array.from({length: count}, (_, index) => manualRow(family, index,
