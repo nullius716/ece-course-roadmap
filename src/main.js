@@ -3,6 +3,7 @@ import {courseSchedules, fourYearTerms, programCourseSchedules, terms} from "./d
 import {programCourses} from "./data/program-courses.js";
 import {programDefinitions} from "./data/programs.js";
 import {graduation, programRules, programTypes, registration} from "./data/requirements.js";
+import {connectCoursePicker} from "./course-picker.js";
 
 const catalog = courseDefinitions.map(course => ({
   ...course,
@@ -18,6 +19,7 @@ const groups = {
 };
 const storageKey = "ece-course-plan-v2";
 const get = id => document.getElementById(id);
+const pickerAttributes = ' aria-haspopup="listbox" aria-expanded="false" aria-controls="course-picker-list"';
 const html = value => String(value ?? "").replace(/[&<>"']/g, character =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]
 );
@@ -52,7 +54,7 @@ const firstYearLnlCourses = registration.firstYearLnlCourseIds.map(id => courseB
 function freePresetForName(name) {
   const value = courseKey(name);
   if (!value) return undefined;
-  return freePresets.find(course => courseKey(course.name) === value ||
+  return freePresets.find(course => courseKey(course.name) === value || courseKey(course.code) === value ||
     course.aliases?.some(alias => courseKey(alias) === value));
 }
 
@@ -87,7 +89,15 @@ const selectableTypes = ["double", "minor", "joint"];
 function resolveProgram(selection = {}) {
   const {id, type, legacyName, legacyType, target} = selection;
   const current = programById.get(id);
-  if (current?.rules[type]) return {...current, type, rule: current.rules[type]};
+  const rule = current?.rules[type];
+  if (rule) {
+    let courses = rule.departmentCoursesOnly ? programCourses[id] : current.courses;
+    if (rule.excludedCourses?.length) {
+      const excluded = new Set(rule.excludedCourses.map(courseKey));
+      courses = courses.filter(([name, , code]) => !excluded.has(courseKey(name)) && !excluded.has(courseKey(code)));
+    }
+    return {...current, type, rule, courses};
+  }
   if (id === "legacy" && type === legacyType && type && legacyName) {
     return {id, type, name: legacyName, courses: [], rule: {total: target, review: true}};
   }
@@ -182,10 +192,11 @@ function programScheduleNote(program, course) {
 
 function selectedProgramKind(row, program) {
   if (!row) return "";
-  const course = row.programKindSource === "catalog"
+  const catalogOnly = program?.rule.departmentCoursesOnly;
+  const course = row.programKindSource === "catalog" || catalogOnly
     ? suggestedCourse(row.code, program) ?? suggestedCourse(row.name, program)
     : null;
-  return course ? kindForCourse(course, program) : row.programKind ?? "";
+  return course ? kindForCourse(course, program) : catalogOnly ? "" : row.programKind ?? "";
 }
 
 function activeCourseKey(row, program) {
@@ -203,7 +214,9 @@ function degreeCourses(planned) {
   const keyFor = row => {
     const program = current.get(row.programId);
     const suggested = suggestedCourse(row.code, program) ?? suggestedCourse(row.name, program);
-    return {code: courseKey(suggested?.[2] || row.code), name: courseKey(suggested?.[0] ?? row.name)};
+    const preset = ["free", "outside", "business"].includes(row.group) ? freePresetForName(row.name) : null;
+    return {code: courseKey(suggested?.[2] || preset?.equivalentCode || preset?.code || row.code),
+      name: courseKey(suggested?.[0] ?? preset?.name ?? row.name)};
   };
   const sameCourse = (left, right) => left.code && right.code ? left.code === right.code : left.name === right.name;
   const primaryKeys = primary.map(keyFor);
@@ -227,22 +240,79 @@ function degreeCourses(planned) {
   }
 
   const selected = new Map(kept.map(item => [item.row.id, item.programIds]));
+  const outsideRows = planned.filter(row => row.group === "outside" || row.group === "business")
+    .sort((a, b) => (a.slot ?? Infinity) - (b.slot ?? Infinity));
+  const outsideDuplicates = new Set();
+  const sharedOutside = [];
+  const sharedKeys = [];
+  const overlapStatus = new Map();
+
+  for (const row of outsideRows) {
+    const key = keyFor(row);
+    const matches = programRows.filter(item => {
+      if (sameCourse(item.key, key)) return true;
+      const course = suggestedCourse(row.name, current.get(item.row.programId));
+      return course?.[2] && courseKey(course[2]) === item.key.code;
+    });
+    if (matches.length) outsideDuplicates.add(row.id);
+    if (!row.overlap) continue;
+
+    const double = matches.find(item => current.get(item.row.programId)?.type === "double");
+    const program = current.get(double?.row.programId);
+    if (freePresetForName(row.name)?.excludedFromMajorElective) {
+      overlapStatus.set(row.id, "전정 전선 미인정");
+    } else if (!double) {
+      overlapStatus.set(row.id, "복전 칸에 같은 과목을 입력");
+    } else if (!row.credits || !double.row.credits ||
+        !kindsFor(program).includes(selectedProgramKind(double.row, program))) {
+      overlapStatus.set(row.id, "복전 분류·학점 확인");
+    } else if (primaryKeys.some(primaryKey => sameCourse(primaryKey, double.key))) {
+      overlapStatus.set(row.id, "전정 전공에 이미 반영");
+    } else if (sharedKeys.some(sharedKey => sameCourse(sharedKey, double.key))) {
+      overlapStatus.set(row.id, "같은 과목에 이미 적용");
+    } else if (sharedOutside.length >= graduation.overlapCourseLimit) {
+      overlapStatus.set(row.id, "중복인정 " + graduation.overlapCourseLimit + "과목 초과");
+    } else {
+      sharedKeys.push(double.key);
+      sharedOutside.push({...row, credits: double.row.credits});
+      overlapStatus.set(row.id, "양쪽 반영 · 총학점 1회");
+    }
+  }
+
   const rows = planned.flatMap(row => {
     if (row.group === "program" && current.has(row.programId)) {
       return selected.has(row.id) ? [{...row, programIds: selected.get(row.id)}] : [];
     }
     if (["free", "outside", "business"].includes(row.group) &&
-        (leadershipKeys.has(courseKey(row.name)) || kept.some(item => sameCourse(item.key, keyFor(row))))) return [];
+        (outsideDuplicates.has(row.id) || leadershipKeys.has(courseKey(row.name)) ||
+          kept.some(item => sameCourse(item.key, keyFor(row))))) return [];
+    if (["outside", "business"].includes(row.group) && freePresetForName(row.name)?.excludedFromMajorElective) {
+      return [{...row, group: "free"}];
+    }
     return [row];
   });
-  return {rows, programRows: programRows.map(item => item.row), overlapIds};
+  return {rows, programRows: programRows.map(item => item.row), overlapIds, sharedOutside, overlapStatus};
 }
 
 function auditProgram(planned, program) {
   const rule = program.rule;
   const excluded = new Set((rule.excludedCourses ?? []).map(courseKey));
-  const rows = planned.filter(row => row.group === "program" && row.programId === program.id &&
+  let rows = planned.filter(row => row.group === "program" && row.programId === program.id &&
     !excluded.has(courseKey(row.code)) && !excluded.has(courseKey(row.name)));
+  let requiredCourses = rule.requireListed ? program.courses.filter(([, , , kind]) => kind === "required") : [];
+  let minimumRequired = rule.required;
+  const substitution = rule.requiredSubstitution;
+  if (substitution) {
+    const codeFor = row => (suggestedCourse(row.code, program) ?? suggestedCourse(row.name, program))?.[2];
+    const completed = new Set(rows.filter(row => row.credits > 0).map(codeFor));
+    // 두 경로를 모두 이수하면 원래 전필 조합을 적용하고 대체 과목은 합산하지 않는다.
+    const useSubstitute = completed.has(substitution.course) &&
+      !substitution.insteadOf.every(code => completed.has(code));
+    const unused = useSubstitute ? substitution.insteadOf : [substitution.course];
+    rows = rows.filter(row => !unused.includes(codeFor(row)));
+    requiredCourses = requiredCourses.filter(([, , code]) => !unused.includes(code));
+    if (useSubstitute) minimumRequired = substitution.required;
+  }
   const currentKinds = kindsFor(program);
   const kindOf = row => {
     const kind = selectedProgramKind(row, program);
@@ -264,7 +334,7 @@ function auditProgram(planned, program) {
   const electives = sum(countable.filter(row => electiveKinds.has(kindOf(row)))) + outsideCredits;
   const total = rule.requiredOnly ? required : sum(rule.classifiedOnly ? countable : rows) - sum(outside) + outsideCredits;
   const [requiredTarget, electiveTarget] = rule.alternate && required >= rule.alternate[0]
-    ? rule.alternate : [rule.required, rule.elective];
+    ? rule.alternate : [minimumRequired, rule.elective];
   const limits = (rule.limits ?? []).map(([kind, label, threshold, unit]) => {
     const aiAreas = Object.keys(programChips).filter(key => key.startsWith("ai-"));
     const value = kind === "ai-areas" ? aiAreas.filter(key => forKind(key).length).length :
@@ -273,7 +343,7 @@ function auditProgram(planned, program) {
     return {label, threshold, unit, value};
   });
   const requiredNames = rule.requireListed
-    ? program.courses.filter(course => course[3] === "required").map(course => course[0])
+    ? requiredCourses.map(course => course[0])
     : rule.mustTake ?? [];
   const missingCourses = requiredNames.filter(name => !rows.some(row =>
     requiredKinds.has(kindOf(row)) &&
@@ -468,7 +538,7 @@ function sum(rows) {
   return rows.reduce((total, row) => total + (row.credits ?? 0), 0);
 }
 
-function auditCredits(rows) {
+function auditCredits(rows, sharedOutside = []) {
   const byGroup = group => rows.filter(row => row.group === group);
   const creditIn = group => sum(byGroup(group));
   const scienceGroups = new Map();
@@ -495,8 +565,9 @@ function auditCredits(rows) {
   const required = creditIn("required");
   const designated = creditIn("designated");
   const design = rows.find(row => row.id === graduation.designId)?.credits ?? 0;
-  const business = creditIn("business");
-  const outside = creditIn("outside") + business;
+  // 중복인정은 전정 전선 계산에만 더한다. 수강계획과 졸업 총학점은 rows에서 합산한다.
+  const business = creditIn("business") + sum(sharedOutside.filter(row => row.group === "business"));
+  const outside = creditIn("outside") + business + sum(sharedOutside.filter(row => row.group === "outside"));
   const recognized = Math.min(graduation.outsideElectiveLimit, outside - Math.max(0, business - graduation.businessElectiveLimit));
   const leadershipCredits = sum(byGroup("elective").filter(row => row.leadershipSeries));
   const leadershipGeneralCredits = Math.max(0, leadershipCredits - graduation.leadershipElectiveLimit);
@@ -589,11 +660,12 @@ function syncPrograms() {
   get("program-course-lists").innerHTML = current.map(program =>
     '<datalist id="course-list-' + html(program.id) + '">' +
     program.courses.map(course => {
-      const [name, credits, code] = course;
+      const [name, credits, code, , aliases] = course;
       const recent = program.courseSchedule?.[code]?.recent;
       const label = [code, credits == null ? "학점 직접 입력" : credits + "학점",
         kindLabel(program, kindForCourse(course, program)), recent && "최근 " + recent];
-      return '<option value="' + html(name) + '" label="' + html(label.filter(Boolean).join(" · ")) + '"></option>';
+      return '<option value="' + html(name) + '" label="' + html(label.filter(Boolean).join(" · ")) +
+        '" data-search="' + html(aliases?.join(" ") ?? "") + '"></option>';
     }).join("") + "</datalist>"
   ).join("");
 }
@@ -654,8 +726,8 @@ function programAuditRows(planned, program, needsOverlapReview) {
 }
 
 function renderAudit(planned) {
-  const {rows, programRows, overlapIds} = planned;
-  const a = auditCredits(rows);
+  const {rows, programRows, overlapIds, sharedOutside} = planned;
+  const a = auditCredits(rows, sharedOutside);
   const current = activePrograms();
   const programResults = current.map(program => programAuditRows(programRows, program, overlapIds.has(program.id))).join("");
   const mainTarget = current.length ? Math.min(...current.map(program => programTypes[program.type].target))
@@ -748,8 +820,9 @@ function headCell(label, spans = {}, className = "area", note = "") {
 
 function summaryCells(id, threshold, span = 1) {
   const rowspan = span > 1 ? ' rowspan="' + span + '"' : "";
+  const overlapCount = id === "outside" ? '<small class="course-area-note" data-overlap-count></small>' : "";
   return '<td class="sum" data-sum="' + id + '"' + rowspan + '>0</td><td class="limit"' +
-    rowspan + ">" + html(threshold) + "</td>";
+    rowspan + ">" + html(threshold) + overlapCount + "</td>";
 }
 
 function inputCell(content, className = "") {
@@ -822,8 +895,12 @@ function choiceRow(group, index, heads, totals) {
   }
   if (track) options.push("</optgroup>");
 
-  const courseCell = inputCell('<select class="cell-control" data-choice-group="' + group +
-    '" data-slot="' + index + '" aria-label="' + html(label) + '">' + options.join("") + "</select>", "course-name");
+  const button = '<button class="cell-control course-picker-trigger" type="button" role="combobox" data-course-picker' +
+    pickerAttributes + ' aria-label="' + html(course ? label + " · " + course.name : label) + '">' +
+    html(course?.name) + "</button>";
+  const select = '<select hidden data-choice-group="' + group + '" data-slot="' + index + '">' +
+    options.join("") + "</select>";
+  const courseCell = inputCell(button + select, "course-name");
   const defaultCredit = group === "elective" ? "" : "3";
   const cells = course ? entryFields(course, course.name, courseCell) :
     courseCell + '<td class="credit">' + defaultCredit + '</td><td class="type">' + areaCodes[group] +
@@ -879,8 +956,10 @@ function manualRow(family, index, heads, totals, program = null) {
     : "";
   const description = (program ? programLabel(program) : groups[family]) + " " + (index + 1);
   const input = (field, attrs) => '<input class="cell-control" data-manual-field="' + field + '" ' + attrs + '>';
-  const suggestions = isProgramRow && program?.courses.length ? ' list="course-list-' + html(programId) + '"' :
-    family === "free" ? ' list="free-course-list"' : "";
+  const listId = isProgramRow && program?.courses.length ? "course-list-" + programId :
+    family === "free" ? "free-course-list" : "";
+  const suggestions = listId ? ' data-course-picker="' + html(listId) +
+    '" role="combobox" aria-autocomplete="list"' + pickerAttributes : "";
   const name = '<td class="entry-cell">' + input("name", 'maxlength="100" aria-label="' +
     html(description + " 과목명") + '" value="' + html(record?.name) + '"' + suggestions +
     (isProgramRow ? ' placeholder="과목명·과목번호"' : "")) + "</td>";
@@ -890,12 +969,16 @@ function manualRow(family, index, heads, totals, program = null) {
   const term = termCell(description, record?.term, preset?.terms ?? [], 'data-manual-field="term"');
   const type = isProgramRow
     ? '<td class="entry-cell"><select class="cell-control" data-manual-field="programKind" aria-label="' +
-      html(description + ' 학점 구분') + '"><option value="">분류 선택</option>' +
+      html(description + ' 학점 구분') + '"' + (program?.rule.departmentCoursesOnly ? ' disabled' : '') +
+      '><option value="">분류 선택</option>' +
       kindOptions(program, selectedProgramKind(record, program)) + "</select></td>"
     : '<td class="type">' + areaCodes[family] + "</td>";
   const note = family === "outside"
-    ? '<td class="note"><label title="경영대 지정과목의 전정 전선 인정은 최대 ' + graduation.businessElectiveLimit + '학점"><input type="checkbox" data-manual-field="business" ' +
-      (record?.group === "business" ? " checked" : "") + "> 경영 지정</label></td>"
+    ? '<td class="note"><div><label title="경영대 지정과목의 전정 전선 인정은 최대 ' + graduation.businessElectiveLimit + '학점"><input type="checkbox" data-manual-field="business"' +
+      (record?.group === "business" ? " checked" : "") + '> 경영 지정</label></div>' +
+      '<div><label><input type="checkbox" data-manual-field="overlap" aria-label="' + html(description + " 중복인정") +
+      '"' + (record?.overlap ? " checked" : "") + '> 중복인정</label></div>' +
+      '<small class="course-area-note" data-overlap-status hidden></small></td>'
     : noteCell(scheduleNote || courseNotes(preset, record?.firstYearLnlCourse ? "LnL 자동 추가" : preset?.note));
   return '<tr data-manual-family="' + family + '" data-manual-slot="' + index +
     '" data-manual-program="' + html(programId) + '">' +
@@ -903,6 +986,7 @@ function manualRow(family, index, heads, totals, program = null) {
 }
 
 function renderCourseSheet() {
+  closeCoursePicker();
   const generalBodies = [];
   const majorBodies = [];
   const current = activePrograms();
@@ -988,12 +1072,11 @@ function renderCourseSheet() {
     while (table.tBodies.length) table.removeChild(table.tBodies[0]);
     table.insertAdjacentHTML("beforeend", newBodies.join(""));
   }
-  renderCourseTotals(allEntries());
+  renderCourseTotals(degreeCourses(allEntries()));
 }
 
-function renderCourseTotals(planned) {
-  const {rows, programRows} = degreeCourses(planned);
-  const a = auditCredits(rows);
+function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus}) {
+  const a = auditCredits(rows, sharedOutside);
   const values = {
     foundation: a.foundationCore, science: a.science, culture: a.culture,
     history: a.history, society: a.society, veritas: a.veritas, required: a.required,
@@ -1007,6 +1090,15 @@ function renderCourseTotals(planned) {
   document.querySelectorAll("[data-sum]").forEach(cell => {
     cell.textContent = fmt(values[cell.dataset.sum] ?? 0);
   });
+  const count = document.querySelector("[data-overlap-count]");
+  if (count) count.textContent = "중복 " + sharedOutside.length + "/" + graduation.overlapCourseLimit;
+  document.querySelectorAll("[data-overlap-status]").forEach(label => {
+    const slot = Number(label.closest("tr").dataset.manualSlot);
+    const row = getManualSlot("outside", slot);
+    const status = row?.overlap ? overlapStatus.get(row.id) ?? "과목·학점·학기 입력 필요" : "";
+    label.textContent = status;
+    label.hidden = !status;
+  });
 }
 
 function refresh() {
@@ -1014,7 +1106,7 @@ function refresh() {
   const degree = degreeCourses(planned);
   renderPlan(degree.rows);
   renderAudit(degree);
-  renderCourseTotals(planned);
+  renderCourseTotals(degree);
   get("save-error").textContent = storageFailed ? "브라우저 저장이 제한되어 다시 열면 입력이 복원되지 않을 수 있어요." : "";
 }
 
@@ -1061,12 +1153,19 @@ function updateManual(input) {
     case "business":
       entry.group = input.checked ? "business" : "outside";
       break;
+    case "overlap":
+      entry.overlap = input.checked;
+      break;
     case "programKind":
       entry.programKind = kindsFor(program).includes(input.value) ? input.value : "";
       delete entry.programKindSource;
       break;
     default:
       entry.name = input.value.trim();
+      if (family === "outside" && entry.overlap && oldName && courseKey(oldName) !== courseKey(entry.name)) {
+        delete entry.overlap;
+        row.querySelector('[data-manual-field="overlap"]').checked = false;
+      }
       if (family === "program") {
         const known = suggestedCourse(entry.name, program);
         entry.code = known?.[2] ?? "";
@@ -1155,7 +1254,10 @@ function finishEdit(term, area = "") {
       delete entry.programKindSource;
       delete entry.firstYearLnlCourse;
     }
-    if (previousGroup !== entry.group || previousProgram !== entry.programId) delete entry.slot;
+    if (previousGroup !== entry.group || previousProgram !== entry.programId) {
+      delete entry.slot;
+      delete entry.overlap;
+    }
   }
   const id = editingId;
   editingId = null;
@@ -1186,10 +1288,12 @@ function addCourseRow(group, programId) {
   renderCourseSheet();
 
   const selector = group === "elective"
-    ? '[data-choice-group="elective"][data-slot="' + index + '"]'
+    ? '[data-choice-row="elective-' + index + '"] [data-course-picker]'
     : manualRowSelector(group, index, programId) + ' [data-manual-field="name"]';
   get("course-sheet").querySelector(selector)?.focus();
 }
+
+const closeCoursePicker = connectCoursePicker(get("course-sheet"));
 
 get("course-sheet").addEventListener("click", event => {
   const add = event.target.closest("[data-add-course-row]");
@@ -1213,7 +1317,7 @@ get("course-sheet").addEventListener("change", event => {
   }
   if (choiceGroup) {
     assignChoice(choiceGroup, Number(slot), input.value);
-    get("course-sheet").querySelector('[data-choice-group="' + choiceGroup + '"][data-slot="' + slot + '"]')
+    get("course-sheet").querySelector('[data-choice-row="' + choiceGroup + '-' + slot + '"] [data-course-picker]')
       ?.focus({preventScroll: true});
     return;
   }
@@ -1342,6 +1446,7 @@ referenceScreen.addEventListener("click", event => {
 });
 
 function showScreen(scroll = false) {
+  closeCoursePicker();
   const hash = location.hash.slice(1);
   const isCourseSection = ["general-courses", "major-courses", "program-courses"].includes(hash) ||
     hash.startsWith("program-courses-");
@@ -1372,9 +1477,11 @@ for (const [id, title] of [["general-table", "교양 과목"], ["major-table", "
   table.querySelector("h2").textContent = title;
 }
 setupChoices();
-get("free-course-list").innerHTML = freePresets.map(course =>
-  '<option value="' + html(course.name) + '" label="' + html(course.credits + "학점") + '"></option>'
-).join("");
+get("free-course-list").innerHTML = freePresets.map(course => {
+  const label = [course.code, course.credits == null ? "학점 직접 입력" : course.credits + "학점", course.track];
+  return '<option value="' + html(course.name) + '" label="' + html(label.filter(Boolean).join(" · ")) +
+    '" data-search="' + html(course.aliases?.join(" ") ?? "") + '"></option>';
+}).join("");
 syncPrograms();
 renderGpaTerms();
 renderCourseSheet();

@@ -11,6 +11,7 @@ export const graduation = {
   designId: "roadmap-51",
   designCredits: 3,
   outsideElectiveLimit: 9,
+  overlapCourseLimit: 3,
   businessElectiveLimit: 3,
   leadershipElectiveLimit: 3,
 };
@@ -288,6 +289,16 @@ export const programRules = {
       kindLabels: {"elective": "수리·컴공 전선", "internal": "통계학과 전선", "outside": "사전 승인 타과 전선"},
       limits: [["internal", "통계학과 전선 과목 수", 5, "과목"]],
       extraKinds: ["internal", "outside"],
+    },
+    minor: {
+      total: 21,
+      required: 15,
+      requireListed: true,
+      classifiedOnly: true,
+      departmentCoursesOnly: true,
+      requiredSubstitution: {course: "M1399.000900", insteadOf: ["326.311", "326.312"], required: 12},
+      kindLabels: {"internal": "통계학과 전선"},
+      extraKinds: ["internal"],
     },
   },
   // 인공지능

@@ -283,14 +283,59 @@
     text-align: center;
     text-overflow: ellipsis;
   }
-  td.course-name .cell-control, .course-sheet td.input-cell select[data-choice-group],
-  .course-sheet input[data-manual-field="name"] { padding-left: 8px; text-align: left; }
-  select.cell-control {
+  td.course-name .cell-control, .course-sheet input[data-manual-field="name"] {
+    padding-left: 8px;
+    text-align: left;
+  }
+  select.cell-control, .course-picker-trigger {
     appearance: none;
     padding-right: 22px;
     background:
       linear-gradient(45deg, transparent 50%, #435b76 50%) right 11px center / 4px 4px no-repeat,
       linear-gradient(135deg, #435b76 50%, transparent 50%) right 7px center / 4px 4px no-repeat;
+  }
+  .course-picker-trigger { overflow: hidden; white-space: nowrap; }
+  .course-picker-list {
+    position: fixed;
+    z-index: 20;
+    max-height: min(360px, var(--course-picker-space, 360px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    box-shadow: 0 3px 10px #17283c30;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .course-picker-group {
+    padding: 4px 8px;
+    background: var(--heading);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .course-picker-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 25px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .course-picker-option:not([aria-disabled="true"]):is(:hover, .is-active) {
+    background: var(--input-hover);
+  }
+  .course-picker-option[aria-disabled="true"] { color: var(--muted); opacity: .58; cursor: default; }
+  .course-picker-name, .course-picker-detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .course-picker-detail { max-width: 48%; color: var(--muted); font-size: 12px; }
+  .course-picker-empty { padding: 7px 8px; color: var(--muted); }
+  @media (pointer: coarse) {
+    .course-picker-option { min-height: 30px; }
   }
   .cell-control:disabled { opacity: .63; cursor: default; }
   .cell-control::placeholder { color: #536479; }
