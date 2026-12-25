@@ -12,6 +12,7 @@ export const graduation = {
   designCredits: 3,
   outsideElectiveLimit: 9,
   overlapCourseLimit: 3,
+  overlapProgramTypes: ["double", "joint"],
   businessElectiveLimit: 3,
   leadershipElectiveLimit: 3,
 };
