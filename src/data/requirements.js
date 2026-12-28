@@ -14,7 +14,37 @@ export const graduation = {
   overlapCourseLimit: 3,
   overlapProgramTypes: ["double", "joint"],
   businessElectiveLimit: 3,
-  businessElectiveCodes: ["251.101", "251.204A", "251.205", "251.209", "251.215", "251.301", "251.303", "251.321", "251.332"],
+  // 전정 2025·2026학번 이수규정 제4항의 지정 과목과 경영대 공지의 변경 번호.
+  businessElectiveCodes: [
+    "251.101", "251.204A", "251.205", "251.209", "251.215", "251.301", "251.303", "251.321", "251.332",
+    "M1338.004000", "M1338.004100"
+  ],
+  // 전기·정보공학부 학사 공지(2024-07-09)가 명시한 협동과정 인공지능 전공 인정 과목.
+  graduateOutsideElectiveCodes: [
+    "M3309.001000", "M3309.001400", "M3309.001500", "M3309.001600",
+    "M3309.001900", "M3309.002000", "M3309.002100", "M3309.002400"
+  ],
+  graduateOutsideFirstTerm: 9, // 3학년 1학기
+  // 개설 학과의 전공 교과목 목록으로 확인할 수 있는 공대 타학과·자연대 과목.
+  outsideCandidatePrograms: [
+    "civil", "arch-engineering", "architecture", "mechanical", "energy", "nuclear",
+    "industrial", "naval", "materials", "computer", "aerospace", "chemical",
+    "physics", "math", "statistics"
+  ],
+  // 연합전공·기술경영 목록에서 개설 학과를 확인한 추가 과목.
+  outsideCandidateCodes: [
+    "M1409.002800", "3343.410", "3343.412", "406.322", "458.502",
+    "445.687B", "445.695", "4190.416A", "M1522.002800"
+  ],
+  excludedOutsideElectiveCodes: ["M2177.005800"],
+  // 2025·2026학번 이수규정의 전기·정보공학부/컴퓨터공학부 중복교과목.
+  outsideDuplicatePairs: [
+    ["430.201A", "M1522.000700"], ["430.211", "M1522.000600"],
+    ["430.217", "M1522.000900"], ["430.329", "M1522.000900"],
+    ["430.318", "4190.307"], ["430.322", "4190.308"],
+    ["M2608.001200", "M1522.002100"], ["M2608.001200", "4190.411"],
+    ["430.414", "4190.409"], ["430.554", "M2794.006700"]
+  ],
   leadershipElectiveLimit: 3,
 };
 

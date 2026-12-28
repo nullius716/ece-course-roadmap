@@ -30,6 +30,7 @@ const validGpaTerm = term => validTerm(term) && term >= 5 && term % 2 === 1;
 const validCredits = credits => Number.isFinite(credits) && credits >= 0 && credits <= 30 && Number.isInteger(credits * 2);
 const uniqueTerms = numbers => [...new Set(numbers)].sort((a, b) => a - b);
 const fmt = value => String(value);
+const primaryProgramId = "electrical";
 
 const programs = programDefinitions.map(program => ({
   ...program,
@@ -38,6 +39,7 @@ const programs = programDefinitions.map(program => ({
   courseSchedule: programCourseSchedules[program.id]
 }));
 const programById = new Map(programs.map(program => [program.id, program]));
+const selectablePrograms = programs.filter(program => program.id !== primaryProgramId);
 for (const program of programs) {
   if (!program.electivePrograms) continue;
   const courseCodes = new Set(program.courses.map(course => course[2]));
@@ -69,16 +71,24 @@ const programChips = {
   "tech-4": "전필 영역 4", "tech-5": "전필 영역 5", "tech-6": "전필 영역 6"
 };
 const programAliases = {
-  건설환경공학부: "civil", 전기정보공학부: "electrical", 컴공: "computer",
+  건설환경공학부: "civil", 전기정보공학부: primaryProgramId, 컴공: "computer",
   경영: "business", 경영학: "business", 경제: "economics", 경제학: "economics",
   철학: "philosophy", 물리학: "physics", 수학: "math"
 };
+const programNameKey = name => normalize(name).replace(/[()·]/g, "");
+const primaryProgramNames = new Set(["전기정보공학부", "전기정보공학", "전정"]);
+
+function isPrimaryProgram(selection) {
+  return selection?.id === primaryProgramId ||
+    ((!selection?.id || selection.id === "legacy") &&
+      [selection?.name, selection?.legacyName].some(name => primaryProgramNames.has(programNameKey(name))));
+}
 
 function programForName(name, type) {
   if (!name) return undefined;
-  const key = normalize(name).replace(/[()·]/g, "");
+  const key = programNameKey(name);
   const matched = programById.get(programAliases[key]) ?? programs.find(program => {
-    const label = normalize(program.name).replace(/[()·]/g, "");
+    const label = programNameKey(program.name);
     return program.rules[type] && (key === label || label.replace(/학부$|학과$/, "") === key);
   });
   return matched?.rules[type] ? matched : undefined;
@@ -88,6 +98,7 @@ const programSlotCount = 3;
 const selectableTypes = ["double", "minor", "joint"];
 
 function resolveProgram(selection = {}) {
+  if (isPrimaryProgram(selection)) return null;
   const {id, type, legacyName, legacyType, target} = selection;
   const current = programById.get(id);
   const rule = current?.rules[type];
@@ -121,6 +132,7 @@ function programSectionId(program) {
 }
 
 function restoreProgram(saved) {
+  if (isPrimaryProgram(saved)) saved = undefined;
   const type = selectableTypes.includes(saved?.type) ? saved.type : "";
   const known = programById.get(saved?.id)?.rules[type]
     ? programById.get(saved.id) : programForName(saved?.name, type);
@@ -171,6 +183,16 @@ function suggestedCourse(text, program) {
 }
 
 const courseKey = value => normalize(value).replace(/[·･.,()\-]/g, "");
+const businessElectiveCodes = new Set(graduation.businessElectiveCodes.map(courseKey));
+const graduateOutsideElectiveCodes = new Set(graduation.graduateOutsideElectiveCodes.map(courseKey));
+const outsideCandidateCodes = new Set([
+  ...graduation.outsideCandidatePrograms.flatMap(id => programCourses[id].map(course => course[2])),
+  ...graduation.outsideCandidateCodes
+].filter(Boolean).map(courseKey));
+const primaryCourseCodes = new Set(programCourses[primaryProgramId].map(course => courseKey(course[2])));
+const excludedOutsideElectiveCodes = new Set(graduation.excludedOutsideElectiveCodes.map(courseKey));
+const outsideDuplicatePairs = graduation.outsideDuplicatePairs.map(pair => pair.map(courseKey));
+const outsideReviewNote = "학부 확인 필요";
 
 function recentOfferingNote(course) {
   const schedule = courseSchedules[course?.id];
@@ -213,8 +235,11 @@ const programElectiveKinds = new Set(["elective", "advanced", "designated", "int
 function courseIdentity(row, program) {
   const suggested = suggestedCourse(row.code, program) ?? suggestedCourse(row.name, program);
   const preset = ["free", "outside", "business"].includes(row.group) ? freePresetForName(row.name) : null;
-  return {code: courseKey(suggested?.[2] || preset?.equivalentCode || preset?.code || row.code),
-    name: courseKey(suggested?.[0] ?? preset?.name ?? row.name)};
+  const name = courseKey(suggested?.[0] ?? preset?.name ?? row.name);
+  const code = courseKey(suggested?.[2] || preset?.equivalentCode || preset?.code || row.code);
+  const recognizedNumber = [businessElectiveCodes, graduateOutsideElectiveCodes, outsideCandidateCodes,
+    excludedOutsideElectiveCodes, primaryCourseCodes].some(codes => codes.has(name));
+  return {code: code || (recognizedNumber ? name : ""), name};
 }
 
 function sameCourse(left, right) {
@@ -225,21 +250,34 @@ function matchesOutsideCourse(outside, key, program) {
   return sameCourse(courseIdentity(outside, program), key);
 }
 
-function showOutsideApproval(row, program) {
-  return Boolean(row?.name?.trim() && program && program.id !== "electrical" &&
-    graduation.overlapProgramTypes.includes(program.type) &&
-    programElectiveKinds.has(selectedProgramKind(row, program)));
+function outsideApprovalGroup(row, program, blockedOutsideCodes) {
+  if (!row?.name?.trim() || !program || program.id === primaryProgramId ||
+      !graduation.overlapProgramTypes.includes(program.type) ||
+      !kindsFor(program).includes(selectedProgramKind(row, program))) return "";
+
+  const {code, name} = courseIdentity(row, program);
+  if (primaryCourseCodes.has(code) || excludedOutsideElectiveCodes.has(code) || blockedOutsideCodes?.has(code) ||
+      program.rule.excludedCourses?.some(course => [code, name].includes(courseKey(course))) ||
+      freePresetForName(row.name)?.excludedFromMajorElective) return "";
+
+  if (businessElectiveCodes.has(code)) return "business";
+  if (graduateOutsideElectiveCodes.has(code) &&
+      (!row.term || row.term >= graduation.graduateOutsideFirstTerm)) return "outside";
+  return outsideCandidateCodes.has(code) ? "candidate" : "";
 }
 
 function degreeCourses(planned) {
   const current = new Map(activePrograms().map(program => [program.id, program]));
-  const primary = planned.filter(row => !["program", "free", "outside", "business"].includes(row.group));
+  const primary = planned.filter(row => !["program", "free", "outside", "business", "pending"].includes(row.group));
   const secondary = planned.filter(row => row.group === "program" && current.has(row.programId));
   const kept = [];
   const programRows = [];
   const overlapIds = new Set();
   const keyFor = row => courseIdentity(row, current.get(row.programId));
   const primaryKeys = primary.map(keyFor);
+  const plannedCodes = new Set(planned.filter(row => row.group !== "pending").map(row => keyFor(row).code));
+  const blockedOutsideCodes = new Set(outsideDuplicatePairs
+    .filter(([primaryCode]) => plannedCodes.has(primaryCode)).map(([, outsideCode]) => outsideCode));
   const leadershipKeys = new Set(primary.filter(row => row.leadershipSeries)
     .flatMap(row => [courseKey(row.code), courseKey(row.name)]));
 
@@ -272,16 +310,10 @@ function degreeCourses(planned) {
 
   for (const {row, key} of requested) {
     const program = current.get(row.programId);
-    const kind = selectedProgramKind(row, program);
-    const excluded = program.rule.excludedCourses?.some(course =>
-      [key.code, key.name].includes(courseKey(course)));
-    const isBusiness = program.id === "business" ||
-      programCourses.business.some(([, , code]) => code && courseKey(code) === key.code);
-    const designatedBusiness = graduation.businessElectiveCodes.some(code => courseKey(code) === key.code);
-    if (!showOutsideApproval(row, program) || !kindsFor(program).includes(kind) || !row.credits) {
+    const approval = outsideApprovalGroup(row, program, blockedOutsideCodes);
+    if (!approval) continue;
+    if (!row.credits) {
       overlapStatus.set(row.id, "전선 분류·학점 확인");
-    } else if (excluded || freePresetForName(row.name)?.excludedFromMajorElective || (isBusiness && !designatedBusiness)) {
-      overlapStatus.set(row.id, "타과전선 인정 대상 아님");
     } else if (primaryKeys.some(primaryKey => sameCourse(primaryKey, key))) {
       overlapStatus.set(row.id, "전정 전공에 이미 반영");
     } else if (sharedKeys.some(sharedKey => sameCourse(sharedKey, key))) {
@@ -290,12 +322,17 @@ function degreeCourses(planned) {
       overlapStatus.set(row.id, "중복인정 " + graduation.overlapCourseLimit + "과목 초과");
     } else {
       sharedKeys.push(key);
-      sharedOutside.push({...row, group: isBusiness ? "business" : "outside"});
+      sharedOutside.push({...row, group: approval === "business" ? "business" : "outside",
+        needsOutsideReview: approval === "candidate"});
       overlapStatus.set(row.id, "중복인정에 포함 · 총학점 1회");
     }
   }
 
   const rows = planned.flatMap(row => {
+    if (row.group === "pending" && row.programId === primaryProgramId) {
+      const key = keyFor(row);
+      if (primaryKeys.some(item => sameCourse(item, key)) || kept.some(item => sameCourse(item.key, key))) return [];
+    }
     if (row.group === "program" && current.has(row.programId)) {
       return selected.has(row.id) ? [{...row, programIds: selected.get(row.id)}] : [];
     }
@@ -307,7 +344,8 @@ function degreeCourses(planned) {
     }
     return [row];
   });
-  return {rows, programRows: programRows.map(item => item.row), overlapIds, sharedOutside, overlapStatus};
+  return {rows, programRows: programRows.map(item => item.row), overlapIds, sharedOutside, overlapStatus,
+    blockedOutsideCodes};
 }
 
 function auditProgram(planned, program) {
@@ -389,7 +427,7 @@ function migrateOutsideApprovals(plan) {
     if (row.overlap && row.name?.trim()) {
       const match = programRows.find(candidate => {
         const program = selected.find(program => program.id === candidate.programId);
-        return showOutsideApproval(candidate, program) &&
+        return outsideApprovalGroup(candidate, program) &&
           matchesOutsideCourse(row, courseIdentity(candidate, program), program);
       });
       if (match && !Object.hasOwn(match, "outsideApproval")) match.outsideApproval = true;
@@ -413,11 +451,18 @@ function restorePlan(saved) {
   // 기존 공통 O/X에는 해당 학기 정보가 없으므로 개별 학기에 적용하지 않는다.
   delete loaded.meetsGpaThreshold;
   const migrated = !Array.isArray(loaded.programSelections);
-  const programSelections = restorePrograms(migrated ? [legacyProgram] : loaded.programSelections);
-  const legacyId = migrated ? programSelections[0].id : "";
+  const savedPrograms = migrated ? [legacyProgram] : loaded.programSelections;
+  const programSelections = restorePrograms(savedPrograms);
+  const legacyId = isPrimaryProgram(legacyProgram) ? primaryProgramId : programSelections[0].id;
+  const legacyWasPrimary = savedPrograms.some(selection => selection?.id === "legacy" && isPrimaryProgram(selection));
   const manual = saved.manual.map(row => {
-    if (row.group !== "program" || row.programId || !legacyId) return row;
-    return {...row, programId: legacyId};
+    if (row.group !== "program") return row;
+    const id = row.programId || (migrated ? legacyId : "");
+    if (id === primaryProgramId || (id === "legacy" && legacyWasPrimary)) {
+      const {programKind, programKindSource, slot, outsideApproval, ...course} = row;
+      return {...course, group: "pending", programId: primaryProgramId};
+    }
+    return !row.programId && id ? {...row, programId: id} : row;
   });
   const plan = {
     ...defaults, ...loaded, entries: saved.entries ?? {}, choices: loaded.choices ?? {},
@@ -670,7 +715,7 @@ function syncPrograms() {
 
   get("mypage-program-rows").innerHTML = saved.map((selection, index) => {
     const used = new Set(saved.filter((_, slot) => slot !== index).map(item => item.id));
-    const choices = programs.filter(program => program.rules[selection.type]).map(program =>
+    const choices = selectablePrograms.filter(program => program.rules[selection.type]).map(program =>
       '<option value="' + html(program.id) + '"' + (used.has(program.id) ? " disabled" : "") + ">" +
       html(program.name) + "</option>");
     if (selection.legacyName && selection.type && selection.type === selection.legacyType) {
@@ -763,6 +808,7 @@ function programAuditRows(planned, program, needsOverlapReview) {
 function renderAudit(planned) {
   const {rows, programRows, overlapIds, sharedOutside} = planned;
   const a = auditCredits(rows, sharedOutside);
+  const outsideNeedsReview = sharedOutside.some(row => row.needsOutsideReview);
   const current = activePrograms();
   const programResults = current.map(program => programAuditRows(programRows, program, overlapIds.has(program.id))).join("");
   const mainTarget = current.length ? Math.min(...current.map(program => programTypes[program.type].target))
@@ -781,7 +827,8 @@ function renderAudit(planned) {
     condition("전선필", a.designated, graduation.designatedCredits, a.design >= graduation.designCredits),
     {name: "전선", value: a.electives - a.designated - a.recognized, threshold: "—"},
     {name: "타과전선인정", value: a.recognized, threshold: "≤" + graduation.outsideElectiveLimit,
-      status: a.outside > a.recognized ? "check" : ""}
+      status: a.outside > a.recognized || outsideNeedsReview ? "check" : "",
+      note: outsideNeedsReview ? outsideReviewNote : ""}
   ], current.length ? condition("전정 합계", a.major, mainTarget, mainReady)
     : condition("전선 합계", a.electives, mainTarget - graduation.majorRequired, designatedReady));
   const total = condition("총합", a.degree, graduation.degreeCredits);
@@ -998,7 +1045,7 @@ function manualRow(family, index, heads, totals, program = null) {
   const suggestions = listId ? ' data-course-picker="' + html(listId) +
     '" role="combobox" aria-autocomplete="list"' + pickerAttributes : "";
   const approval = isProgramRow && program
-    ? '<div class="outside-approval"' + (showOutsideApproval(record, program) ? "" : " hidden") + '>' +
+    ? '<div class="outside-approval"' + (outsideApprovalGroup(record, program) ? "" : " hidden") + '>' +
       '<label><input type="checkbox" data-manual-field="outsideApproval" aria-label="' +
       html(description + " 타과전선 인정") + '"' + (record?.outsideApproval ? " checked" : "") +
       '> 타과전선 인정</label><small class="course-area-note" data-overlap-status hidden></small></div>'
@@ -1115,13 +1162,17 @@ function renderCourseSheet() {
   renderCourseTotals(degreeCourses(allEntries()));
 }
 
-function renderSharedOutside(sharedOutside, programs) {
+function renderSharedOutside(sharedOutside, programs, blockedOutsideCodes) {
   const addRow = document.querySelector('[data-add-course-row="outside"]').closest("tr");
   const section = addRow.parentElement;
   section.querySelectorAll("[data-shared-outside-row]").forEach(row => row.remove());
 
-  const pending = state.manual.filter(row => row.group === "program" && row.outsideApproval &&
-    (!activeTerm(row.term) || !validCredits(row.credits)) && showOutsideApproval(row, programs.get(row.programId)));
+  const pending = state.manual.flatMap(row => {
+    if (row.group !== "program" || !row.outsideApproval ||
+        (activeTerm(row.term) && validCredits(row.credits))) return [];
+    const approval = outsideApprovalGroup(row, programs.get(row.programId), blockedOutsideCodes);
+    return approval ? [{...row, needsOutsideReview: approval === "candidate"}] : [];
+  });
   const rows = [...sharedOutside, ...pending];
   const span = section.rows.length + rows.length;
   for (const cell of section.rows[0].cells) {
@@ -1132,13 +1183,14 @@ function renderSharedOutside(sharedOutside, programs) {
     const term = activeTerm(row.term) ? terms[row.term - 1] : "";
     const source = programLabel(programs.get(row.programId));
     const status = !term ? "수강 학기 선택 필요" : !validCredits(row.credits) ? "학점 입력 필요" : "";
+    const notes = [source, row.needsOutsideReview && outsideReviewNote, status].filter(Boolean);
     return '<tr data-shared-outside-row><td class="course-name">' + html(row.name) + '</td>' +
       '<td class="credit">' + html(row.credits) + '</td><td class="type">' + areaCodes.outside + '</td>' +
-      '<td>' + html(term || "—") + '</td>' + noteCell([source, status].filter(Boolean).join(" · ")) + '</tr>';
+      '<td>' + html(term || "—") + '</td>' + noteCell(notes.join(" · ")) + '</tr>';
   }).join(""));
 }
 
-function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus}) {
+function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus, blockedOutsideCodes}) {
   const a = auditCredits(rows, sharedOutside);
   const values = {
     foundation: a.foundationCore, science: a.science, culture: a.culture,
@@ -1148,7 +1200,7 @@ function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus}) {
     free: a.free, "program-unassigned": sum(rows.filter(row => row.group === "program" && !row.programId))
   };
   const current = new Map(activePrograms().map(program => [program.id, program]));
-  renderSharedOutside(sharedOutside, current);
+  renderSharedOutside(sharedOutside, current, blockedOutsideCodes);
   for (const program of current.values()) {
     values["program-" + program.id] = auditProgram(programRows, program).total;
   }
@@ -1162,11 +1214,12 @@ function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus}) {
     const row = getManualSlot("program", Number(manualSlot), manualProgram);
     const program = current.get(manualProgram);
     const control = label.closest(".outside-approval");
-    control.hidden = !showOutsideApproval(row, program);
-    control.querySelector("input").checked = Boolean(row?.outsideApproval);
+    const approval = outsideApprovalGroup(row, program, blockedOutsideCodes);
+    control.hidden = !approval;
+    control.querySelector("input").checked = !control.hidden && Boolean(row?.outsideApproval);
     const status = overlapStatus.get(row?.id) ?? (row?.outsideApproval ? "과목·학점·학기 확인" : "");
-    label.textContent = status;
-    label.hidden = !status;
+    label.textContent = [approval === "candidate" && outsideReviewNote, status].filter(Boolean).join(" · ");
+    label.hidden = !label.textContent;
   });
 }
 
@@ -1223,7 +1276,7 @@ function updateManual(input) {
       entry.group = input.checked ? "business" : "outside";
       break;
     case "outsideApproval":
-      entry.outsideApproval = input.checked && showOutsideApproval(entry, program);
+      entry.outsideApproval = input.checked && Boolean(outsideApprovalGroup(entry, program));
       break;
     case "programKind":
       entry.programKind = kindsFor(program).includes(input.value) ? input.value : "";
@@ -1269,7 +1322,7 @@ function updateManual(input) {
       }
       break;
   }
-  if (entry.outsideApproval && !showOutsideApproval(entry, program)) delete entry.outsideApproval;
+  if (entry.outsideApproval && !outsideApprovalGroup(entry, program)) delete entry.outsideApproval;
   store();
   refresh();
 }
@@ -1324,7 +1377,7 @@ function finishEdit(term, area = "") {
     if (previousGroup !== entry.group || previousProgram !== entry.programId) {
       delete entry.slot;
       delete entry.outsideApproval;
-    } else if (entry.outsideApproval && !showOutsideApproval(entry, program)) {
+    } else if (entry.outsideApproval && !outsideApprovalGroup(entry, program)) {
       delete entry.outsideApproval;
     }
   }
@@ -1457,7 +1510,7 @@ get("mypage-program-rows").addEventListener("change", event => {
     if (!resolveProgram(selection)) selection.id = "";
   } else {
     const duplicate = picker.value && state.programSelections.some((row, other) => other !== index && row.id === picker.value);
-    if (!duplicate) selection.id = picker.value;
+    if (!duplicate && (!picker.value || resolveProgram({...selection, id: picker.value}))) selection.id = picker.value;
   }
 
   const current = activePrograms();
