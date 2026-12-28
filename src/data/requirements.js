@@ -14,6 +14,7 @@ export const graduation = {
   overlapCourseLimit: 3,
   overlapProgramTypes: ["double", "joint"],
   businessElectiveLimit: 3,
+  businessElectiveCodes: ["251.101", "251.204A", "251.205", "251.209", "251.215", "251.301", "251.303", "251.321", "251.332"],
   leadershipElectiveLimit: 3,
 };
 

@@ -1,7 +1,10 @@
+import {courseDefinitions} from "./courses.js";
+
 // terms는 추천 배치 학기의 번호입니다. 실제 개설 이력은 recent에 기록합니다.
 // 예: "roadmap-5": { terms: [1, 3], recent: "2026-1, 2026-2" }
-// 공식 확인 자료가 없으면 recent를 비워 둡니다. 배열의 첫 학기는 1번입니다.
-// 개설 학기에 해당하는 번호를 terms에 넣으면 그 학기가 선택 메뉴의 추천에 표시됩니다.
+// 공식 확인 자료가 없으면 recent를 비워 둡니다. 별도 안내는 offeringNotice에 기록합니다.
+// 배열의 첫 학기는 1번입니다.
+// 권장 배치에 해당하는 번호를 terms에 넣으면 선택 메뉴의 추천에 표시됩니다.
 
 export const fourYearTerms = [
   "1학년 1학기", "1학년 여름", "1학년 2학기", "1학년 겨울",
@@ -41,24 +44,23 @@ export const courseSchedules = {
   "roadmap-31": { terms: [3, 7] }, // 생물학실험 2
   "roadmap-32": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, // 통계학
   "roadmap-33": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, // 통계학실험
-  "roadmap-40": { terms: [5, 7, 9] }, // 공학개론
-  // 전기·정보공학부 권장 로드맵 및 2026학년도 학사 교과목 수강 안내.
-  // https://ece.snu.ac.kr/community/academics?bbsidx=57374&md=v
-  // 최근 개설은 서울대 LikeSNU 강의상세에서 과목번호와 개설학기를 대조했습니다.
-  // https://likesnu.snu.ac.kr/usr/course/courseDetail.do
-  // 고급 이동통신 시스템의 이해의 하계 개설은 https://aicom.snu.ac.kr/calendar 에서 확인했습니다.
+  // 전기·정보공학부 학생회 로드맵의 권장 배치와 학부 공지·LikeSNU의 최근 개설을 대조했습니다.
+  // 2026학번 이수과목 확인표: https://ece.snu.ac.kr/academics/undergraduate/requirements?md=download&seqidx=30
+  // 2026-1학기 학부 공지: https://ece.snu.ac.kr/community/academics?bbsidx=57374&md=v
+  // 2026-2학기 학부 공지: https://ece.snu.ac.kr/community/academics?bbsidx=57911&md=v
+  // 과목번호별 개설 이력: https://likesnu.snu.ac.kr/usr/course/courseDetail.do?course_cd=
   "roadmap-40": { terms: [5, 7], offeringNotice: "최근 개설은 개론 과목별로 확인" }, // 공학개론
   "roadmap-41": { terms: [7], recent: "2026-2학기" }, // 논리설계 및 실험
   "roadmap-42": { terms: [7], recent: "2026-2학기" }, // 기초전자기학 및 연습
   "roadmap-43": { terms: [9], recent: "2026-1학기" }, // 기초전자회로 및 실험
   "roadmap-44": { terms: [5], recent: "2026-1학기" }, // 기초회로이론 및 실험
-  "roadmap-45": { terms: [5], recent: "2026-1학기" }, // 전기정보세미나1
-  "roadmap-46": { terms: [11], recent: "2026-2학기" }, // 전기정보세미나2
-  "roadmap-47": { terms: [13, 15], recent: "2026-2학기" }, // 전기정보세미나3
+  "roadmap-45": { terms: [5], recent: "2026-1학기" }, // 전기·정보세미나 1
+  "roadmap-46": { terms: [11], recent: "2026-2학기" }, // 전기·정보세미나 2
+  "roadmap-47": { terms: [13, 15], recent: "2026-2학기" }, // 전기·정보세미나 3
   "roadmap-48": { terms: [13, 15], recent: "2026-2학기" }, // 전기공학설계프로젝트
   "roadmap-49": { terms: [9], recent: "2026-1학기" }, // 신호 및 시스템
   "roadmap-50": { terms: [5], recent: "2026-2학기" }, // 프로그래밍방법론
-  "roadmap-51": { terms: [3] }, // 창의공학설계
+  "roadmap-51": { terms: [3], recent: "2026-2학기", offeringNotice: "전기·정보공학부 개설 분반으로 이수" }, // 창의공학설계
   "roadmap-52": { terms: [9], recent: "2026-1학기" }, // 전자기학
   "roadmap-53": { terms: [11], recent: "2026-2학기" }, // 아날로그전자회로
   "roadmap-54": { terms: [9], recent: "2026-1학기" }, // 전력 및 에너지시스템의 기초
@@ -67,12 +69,12 @@ export const courseSchedules = {
   "roadmap-57": { terms: [11], recent: "2026-2학기" }, // 전기에너지변환
   "roadmap-58": { terms: [11], recent: "2026-2학기" }, // 제어공학개론
   "roadmap-59": { terms: [11], recent: "2026-2학기" }, // 반도체소자
-  "roadmap-60": { terms: [7], recent: "2026-2학기" }, // 확률변수 및 확률과정의 기초
+  "roadmap-60": { terms: [7], recent: "2026-2학기", offeringNotice: "2026년은 경과조치로 1·2학기 개설, 2027년부터 2학기 개설" }, // 확률변수 및 확률과정의 기초
   "roadmap-61": { terms: [11], recent: "2026-2학기" }, // 디지털 시스템 설계 및 실험
   "roadmap-62": { terms: [11], recent: "2026-2학기" }, // 통신의 기초
   "roadmap-63": { terms: [7], recent: "2026-2학기" }, // 자료구조의 기초
   "roadmap-64": { terms: [11], recent: "2026-2학기" }, // 생체전기정보공학
-  "M2608.003200": { terms: [7, 11], recent: "2026-2학기" }, // 회로 이론 및 실험
+  "M2608.003200": { terms: [7], recent: "2026-2학기" }, // 회로 이론 및 실험
   "roadmap-82": { terms: [1] }, // 관악모둠강좌: 공동체
   "roadmap-83": { terms: [3] }, // 학생자율세미나: 거주와 배움
   "V10.101": { terms: [1, 3, 5, 7, 9, 11, 13, 15] }, // 베리타스 강좌 1: 기후위기와 인류
@@ -135,7 +137,7 @@ export const courseSchedules = {
   "elective-7": { terms: [13], recent: "2026-1학기" }, // 디지털신호처리의 기초
   "elective-8": { terms: [15], recent: "2026-2학기" }, // 지능시스템개론
   "elective-9": { terms: [15], offeringNotice: "최근 개설 미확인 · 2026학년도 미개설 (학부 공지)" }, // 전기기기 및 제어
-  "elective-10": { terms: [13], recent: "2025-2학기" }, // 전파공학 (2026학년도 미개설)
+  "elective-10": { terms: [13], recent: "2025-2학기", offeringNotice: "2026학년도 미개설" }, // 전파공학
   "elective-11": { terms: [13], recent: "2026-1학기" }, // 최신제어기법
   "elective-12": { terms: [15], recent: "2026-2학기" }, // 전력시장이론
   "elective-13": { terms: [15], recent: "2026-2학기" }, // 네트워크 프로토콜 설계 및 실습
@@ -151,22 +153,23 @@ export const courseSchedules = {
   "elective-23": { terms: [13], recent: "2026-1학기" }, // 임베디드시스템설계
   "elective-24": { terms: [15], recent: "2026-2학기" }, // 컴파일러의 기초
   "elective-25": { terms: [11], recent: "2026-2학기" }, // 데이터통신망의 기초
-  "elective-26": { terms: [9], recent: "2026-2학기" }, // 알고리즘의 기초
+  "elective-26": { terms: [9], recent: "2026-2학기", offeringNotice: "학부 공지 기준 1·2학기 개설" }, // 알고리즘의 기초
   "elective-27": { terms: [13], recent: "2026-1학기" }, // 컴퓨터비전의 기초
-  "elective-28": { terms: [13], recent: "2026-2학기" }, // 전자물리의 기초
+  "elective-28": { terms: [15], recent: "2026-2학기", offeringNotice: "2026학년도 개설학기 변경 공지 반영" }, // 전자물리의 기초
   "elective-29": { terms: [13], recent: "2026-1학기" }, // 인공지능 하드웨어 설계프로젝트
-  "elective-30": { terms: [13], recent: "2026-2학기" }, // 인공지능 반도체 소자 설계 설계프로젝트
-  "elective-31": { terms: [13], recent: "2026-2학기" }, // 인공지능 반도체 회로 설계 설계프로젝트
+  "elective-30": { terms: [13], recent: "2026-2학기" }, // 인공지능 반도체 소자 설계 프로젝트
+  "elective-31": { terms: [13], recent: "2026-2학기" }, // 인공지능 반도체 회로 설계 프로젝트
   "elective-32": { terms: [13], recent: "2026-2학기" }, // 인공지능시스템 설계 프로젝트
   "elective-33": { terms: [13], recent: "2026-1학기" }, // 정보 이론
-  "elective-34": { terms: [7], recent: "2026-2학기" }, // 전기시스템 선형대수
+  "elective-34": { terms: [7], recent: "2026-2학기" }, // 전기시스템선형대수
   "elective-35": { terms: [11], recent: "2026-2학기" }, // 컴퓨터 시스템 프로그래밍
   "elective-36": { terms: [13], recent: "2026년 여름계절학기" }, // 고급 이동통신 시스템의 이해
   "elective-37": { terms: [13], recent: "2026-2학기" }, // 이동통신 표준 및 상용망의 이해
   "elective-38": { terms: [13], recent: "2026-1학기" }, // 기계학습 기초
   "elective-39": { terms: [7] }, // 중급 프로젝트
   "elective-40": { terms: [9] }, // 인공지능을 이용한 영상 객체 인식
-  "M2177.004300": { terms: [15], recent: "2026-2학기" }, // 딥러닝의 기초
+  "M2177.004300": { terms: [15], recent: "2026-2학기", offeringNotice: "공대 공통과목 · 1학기 컴퓨터공학부, 2학기 전기·정보공학부 주관" }, // 딥러닝의 기초
+
   // 혁신공유학부 개설 공지 기준. 배치 학기(terms) 대신 실제 개설 이력만 기록합니다.
   // https://www.disu.ac.kr/community/notice?bbsidx=8523&md=v
   // https://www.disu.ac.kr/community/notice?bbsidx=8758&md=v
@@ -244,7 +247,7 @@ export const courseSchedules = {
   "M3502.016200": { recent: "2026-2학기" },
   "M3502.016300": { recent: "2026-2학기" },
   "M3502.016700": { recent: "2026-2학기" },
-  "M3502.016800": { recent: "2026-1학기" },
+  "M3502.016800": { recent: "2026-2학기" },
   "M3502.016900": { recent: "2026-2학기" },
   "M3502.017200": { recent: "2026-2학기" },
   "M3502.017300": { recent: "2026-1학기" },
@@ -266,6 +269,16 @@ export const courseSchedules = {
 // 다전공 개설 정보는 학과 id와 과목번호로 찾습니다.
 // recent = 최근 개설, recommended = 교과과정의 권장 학기, notice = 비고.
 export const programCourseSchedules = {
+  // 전기·정보공학부
+  "electrical": Object.fromEntries(courseDefinitions.flatMap(course => {
+    const schedule = courseSchedules[course.id];
+    if (!course.code || !schedule || !["required", "designated", "elective"].includes(course.group)) return [];
+    return [[course.code, {
+      recommended: schedule.terms.map(term => terms[term - 1]).join(" · "),
+      recent: schedule.recent,
+      notice: schedule.offeringNotice
+    }]];
+  })),
   // 수리과학부
   "math": {
     "300.203A": {"recommended": "2학년 1학기", "recent": "2026-1학기"},

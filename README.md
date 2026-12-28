@@ -45,4 +45,84 @@ npm run preview
 
 ## 수강계획 저장
 
-기존과 같은 브라우저 로컬 저장소(`ece-course-plan-v2`)를 사용합니다. 같은 브라우저에서 같은 배포 주소로 접속하면 사이트를 업데이트한 뒤에도 기록을 불러옵니다. 다운로드해서 열었던 HTML에서 저장한 기록은 처음 사용하는 Vercel 주소로 자동 이전되지 않습니다.
+비회원 계획은 기존 브라우저 저장소(`ece-course-plan-v2`)를 사용합니다. 같은 브라우저에서 같은 사이트 주소로 접속하면 이전 기록을 불러옵니다. 해당 주소에서 로그인하면 계정 계획을 불러오고, 계정 계획이 비어 있으면 비회원 계획을 저장합니다. 브라우저가 주소별로 저장소를 나누므로 로컬 개발 주소에서 짠 비회원 계획은 Vercel 주소에 바로 표시되지 않습니다.
+
+## 세션 로그인과 계정 수강계획 업데이트 적용
+
+`ece-course-roadmap-update.zip`을 적용한 기존 `ece-course-roadmap` 폴더에 이번 ZIP의 파일을 같은 경로로 복사합니다. 이번 ZIP에 세션 로그인 변경과 계정 수강계획 변경이 함께 들어 있습니다. `package.json`이 있는 기존 프로젝트 폴더를 VS Code로 엽니다.
+
+| 경로 | 변경 내용 |
+| --- | --- |
+| `index.html`, `src/styles.css`, `src/account.js` | 이메일 회원가입·로그인·인증·비밀번호 재설정, 피드백 창 및 저장 상태 |
+| `src/main.js`, `src/plan-sync.js`, `src/roadmap-api.js` | 기존 비회원 계획 이관, 로그인 시 불러오기, 계정별 자동 저장 |
+| `api/roadmap.js`, `server/supabase.js`, `server/plans.js` | 세션 확인, 피드백, 계정 수강계획 API |
+| `scripts/serve.mjs` | `npm run dev`에서 동일한 API 제공 |
+| `supabase/feedback.sql` | 로그인 세션, 피드백 및 계정 수강계획 테이블 |
+| `README.md` | 설정 및 배포 순서 |
+
+과목선택표에서 복수·연합전공 전선을 입력하면 과목명 아래에 **타과전선 인정**이 표시됩니다. 학점과 학기를 선택하고 체크하면, 해당 과목이 전정 타과전선과 다전공에 반영되고 수강계획표와 졸업 총학점에는 1회 집계됩니다. 기존 중복인정 3과목과 전정 타과전선 9학점 한도를 적용합니다. 이전에 타과전선 표에서 체크한 항목은 일치하는 다전공 전선 행으로 옮깁니다. 학부에서 인정 여부를 확인한 과목에 체크하세요.
+
+### 전정 전공 데이터 출처
+
+2026학번 학부 이수과목 확인표의 전필 11개 항목과 선택전선 15개를 과목선택표에서 대조했습니다. 공학개론은 여러 과목에 해당하는 항목입니다. 과목번호별 최근 개설은 LikeSNU를 조회했고, 권장 배치는 제공된 학생회 로드맵과 학부 수강 공지를 대조했습니다. 회로 이론 및 실험은 M2608.003200, 3학점, 전선필, 2학년 2학기 권장, 최근 개설 2026-2학기입니다. 개설 이력은 미래 학기 개설을 보장하지 않습니다. 학점 판정 화면은 기존 2025학번 기준을 사용합니다. 2026학년도 권장 수강 교과과정표 첨부 PDF는 다운로드가 제한되어, 권장 학기는 제공된 로드맵 이미지와 열람 가능한 학부 공지를 근거로 대조했습니다.
+
+- [전기·정보공학부 교과목이수규정](https://ece.snu.ac.kr/academics/undergraduate/requirements) · [2026학번 이수과목 확인표](https://ece.snu.ac.kr/academics/undergraduate/requirements?md=download&seqidx=30#page=1)
+- [2026학년도 학부 권장 수강 교과과정표 공지](https://ece.snu.ac.kr/community/academics?bbsidx=57155&md=v) · [2026년 1학기 수강 안내](https://ece.snu.ac.kr/community/academics?bbsidx=57374&md=v) · [2026년 2학기 수강 안내](https://ece.snu.ac.kr/community/academics?bbsidx=57911&md=v)
+- [LikeSNU 회로 이론 및 실험](https://likesnu.snu.ac.kr/usr/course/courseDetail.do?course_cd=M2608.003200)
+
+## 이메일 회원가입과 서버 세션 설정
+
+와플스튜디오 FE 세미나 5주차 레시피 과제와 같이, 서버가 세션을 저장하고 브라우저는 쿠키로 세션 ID를 보냅니다. 회원가입과 비밀번호 검증은 Supabase Auth가 담당합니다. 서버는 세션 ID를 해시해서 `roadmap_sessions`에 저장합니다. 브라우저에는 7일짜리 `HttpOnly`·`SameSite=Lax` 쿠키를 발급하며, Vercel에서는 `Secure`를 적용합니다. 로그아웃하면 해당 세션을 삭제합니다.
+
+### 계정 수강계획 사용
+
+- 같은 브라우저에서 비회원으로 짜둔 계획이 있으면, 빈 계정으로 처음 로그인할 때 계정에 저장합니다. 계정에 다른 계획이 있으면 계정 계획을 불러올지 비회원 계획으로 교체할지 선택할 수 있습니다.
+- 로그인 후 변경은 계정에 자동 저장됩니다. **계정 수강계획 · 저장됨**을 확인한 뒤 다른 기기에서 같은 계정으로 로그인하거나 사이트를 새로고침하면 불러올 수 있습니다.
+- 로그아웃하면 해당 브라우저의 비회원 계획으로 돌아갑니다. 계정에서만 한 수정은 비회원 계획과 섞이지 않습니다. 저장이 실패하면 브라우저에 임시 보관하고 재시도할 수 있습니다.
+- 두 기기에서 같은 계획을 동시에 수정하면 선행 저장이 완료된 뒤 도착한 변경은 자동으로 덮어쓰지 않습니다. 화면 안내에서 계정 계획과 이 기기의 수정 중 하나를 선택할 수 있습니다.
+
+### 1. Supabase 설정
+
+1. Supabase 프로젝트를 준비합니다. 기존 프로젝트를 사용하면 피드백과 운영자 목록이 유지됩니다.
+2. **SQL Editor**에서 `supabase/feedback.sql` 전체를 실행합니다. `roadmap_sessions`, `roadmap_feedback`, `roadmap_feedback_admins`, `roadmap_plans`가 준비됩니다. 앞서 SQL을 실행한 경우에도 같은 파일 전체를 다시 실행하면 계정 수강계획 테이블이 추가됩니다. 이 SQL을 적용하면 피드백 접근이 새 서버 API로 전환됩니다. 기존 Google 버전이 공개 중이면 전환할 시점에 실행합니다.
+3. **Authentication → Providers → Email**에서 Email 가입과 **Confirm email**을 켭니다. 가입 비밀번호 최소 길이는 8자 이상을 권장합니다.
+4. **Authentication → Email Templates**에서 **Confirm signup**의 본문을 아래처럼 저장합니다. **Reset password** 본문에도 `{{ .Token }}`을 넣습니다. 두 이메일의 제목과 안내 문구는 가입용, 재설정용으로 구분할 수 있습니다.
+
+```html
+<p>수강신청 로드맵의 이메일 인증번호입니다.</p>
+<p><strong>{{ .Token }}</strong></p>
+```
+
+인증 이메일은 Supabase 프로젝트 팀의 계정으로 먼저 테스트할 수 있습니다. 일반 이용자에게 발송하려면 **Custom SMTP**를 연결하세요. Supabase 기본 발송은 프로젝트 팀 이메일 주소로 제한됩니다. [Supabase 이메일 템플릿](https://supabase.com/docs/guides/auth/auth-email-templates) · [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+
+### 2. VS Code에서 로컬 확인
+
+`package.json` 옆에 `.env.local`을 만들고 Supabase **Connect**와 **Settings → API Keys**에서 가져온 실제 값을 넣습니다.
+
+```dotenv
+SUPABASE_URL=https://프로젝트ID.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_실제키
+SUPABASE_SECRET_KEY=sb_secret_실제키
+```
+
+`SUPABASE_SECRET_KEY`는 로컬의 Git에서 제외된 `.env.local`과 Vercel의 서버 환경 변수에만 입력합니다. [Supabase API 키](https://supabase.com/docs/guides/getting-started/api-keys)
+
+`npm run dev`로 실행하고 [http://localhost:5173/](http://localhost:5173/)을 엽니다. **로그인 → 회원가입**에서 이메일과 비밀번호를 입력한 후 이메일로 받은 인증번호를 넣습니다. 가입 전 비회원 계획을 작성해 두고 로그인 후 저장 완료를 확인합니다. 다른 브라우저 프로필에서 같은 계정으로 로그인해 계획이 불러와지는지 확인하고, **피드백**에서 테스트 메시지를 보냅니다. 이전 버전에 Google로 가입한 계정은 같은 이메일로 **비밀번호 재설정**을 진행하면 기존 계정에 비밀번호를 설정할 수 있습니다.
+
+### 3. 운영자 받은함 연결
+
+본인 계정으로 한 번 가입하거나 로그인하고, Supabase **Authentication → Users**에서 본인의 **User UID**를 복사합니다. 아래 UUID를 실제 값으로 교체한 다음 **SQL Editor**에서 실행합니다.
+
+```sql
+insert into public.roadmap_feedback_admins (user_id)
+values ('00000000-0000-0000-0000-000000000000')
+on conflict do nothing;
+```
+
+페이지를 새로고침한 뒤 **피드백 → 받은 피드백**을 엽니다. 접수 내역은 **Table Editor → roadmap_feedback**에도 표시됩니다.
+
+### 4. Vercel 배포
+
+기존 Vercel 프로젝트 **Settings → Environment Variables**에서 위 세 값 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`를 **Production** 환경에 등록합니다. `npm run build`가 통과하면 이번 업데이트 파일을 커밋해서 `main`에 푸시합니다. `dist`는 기존처럼 빌드 결과이고 `api/roadmap.js`는 Vercel이 별도로 함수로 배포합니다.
+
+프로덕션 배포가 **Ready**가 되면 실제 사이트에서 회원가입·로그인·피드백을 확인합니다. 로컬과 배포 사이트의 로그인 쿠키는 도메인별로 적용됩니다. [Vercel Functions](https://vercel.com/docs/functions/runtimes/node-js)

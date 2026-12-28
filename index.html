@@ -12,6 +12,10 @@
   <div class="sheet-bar-inner">
     <div class="site-brand">
       <h1>전기과 수강신청 로드맵</h1>
+      <div class="site-actions">
+        <button class="plain-button" type="button" id="feedback-open" aria-haspopup="dialog">피드백</button>
+        <button class="plain-button" type="button" id="account-open" aria-haspopup="dialog">로그인</button>
+      </div>
     </div>
     <nav aria-label="화면 선택">
       <a href="#mypage" data-screen-link="mypage" aria-controls="mypage">MyPage</a>
@@ -21,6 +25,14 @@
     </nav>
   </div>
 </header>
+<div class="plan-sync" id="plan-sync" hidden>
+  <p id="plan-sync-status" role="status"></p>
+  <button class="plain-button" id="plan-sync-retry" type="button" hidden>다시 시도</button>
+  <div class="plan-sync-choice" id="plan-sync-choice" role="group" aria-label="불러올 수강계획 선택" hidden>
+    <button class="plain-button" id="plan-sync-account" type="button">계정 계획 불러오기</button>
+    <button class="plain-button" id="plan-sync-local" type="button">이 기기 계획으로 저장</button>
+  </div>
+</div>
 <p id="save-error" role="status"></p>
 <main>
 <div id="plan-screen">
@@ -83,6 +95,10 @@
       <div class="reference-heading">
         <h3 id="recommended-roadmap-title">전기·정보공학부 권장 로드맵</h3>
         <div class="reference-actions">
+          <a class="plain-button" href="https://ece.snu.ac.kr/community/academics?bbsidx=57155&amp;md=v"
+             target="_blank" rel="noopener">학부 교과과정표</a>
+          <a class="plain-button" href="https://ece.snu.ac.kr/academics/undergraduate/requirements?md=download&amp;seqidx=30"
+             target="_blank" rel="noopener">2026학번 이수과목 확인표</a>
           <button class="plain-button reference-zoom" type="button" data-reference-zoom aria-controls="roadmap-preview">확대</button>
           <a class="plain-button reference-original" data-reference-download="roadmap"
              download="전기정보공학부 권장 로드맵.webp">이미지 원본 저장</a>
@@ -188,6 +204,71 @@
     </div>
   </form>
 </dialog>
+<dialog class="site-dialog" id="account-dialog" aria-labelledby="account-title">
+  <div class="editor-title"><h2 id="account-title">계정</h2></div>
+  <div class="site-dialog-body">
+    <p id="account-status" role="status">로그인 기능을 확인하고 있습니다.</p>
+    <div class="account-modes" id="account-modes" hidden>
+      <button class="plain-button" type="button" data-account-mode="login">로그인</button>
+      <button class="plain-button" type="button" data-account-mode="signup">회원가입</button>
+      <button class="plain-button" type="button" data-account-mode="verify">이메일 인증</button>
+      <button class="plain-button" type="button" data-account-mode="recover">비밀번호 재설정</button>
+    </div>
+    <form id="account-form" class="site-form" hidden>
+      <label>이메일
+        <input type="email" name="email" autocomplete="username" maxlength="254" required>
+      </label>
+      <label id="account-password-field">비밀번호
+        <input type="password" name="password" autocomplete="current-password" maxlength="128" required>
+      </label>
+      <label id="account-code-field" hidden>이메일 인증번호
+        <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" disabled>
+      </label>
+      <button class="plain-button site-primary" type="submit" id="account-submit">로그인</button>
+    </form>
+    <div class="site-dialog-actions">
+      <form method="dialog"><button class="plain-button">닫기</button></form>
+      <button class="plain-button" type="button" id="account-logout" hidden>로그아웃</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="site-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
+  <div class="editor-title"><h2 id="feedback-title">피드백 보내기</h2></div>
+  <div class="site-dialog-body">
+    <p id="feedback-status" role="status"></p>
+    <button class="plain-button" type="button" id="feedback-login" hidden>로그인하기</button>
+    <form id="feedback-form" class="site-form" hidden>
+      <label>종류
+        <select name="category" required>
+          <option value="bug">오류 제보</option>
+          <option value="course">과목 정보 수정</option>
+          <option value="suggestion">개선 의견</option>
+          <option value="other">기타</option>
+        </select>
+      </label>
+      <label>내용
+        <textarea name="message" rows="5" maxlength="2000" required></textarea>
+      </label>
+      <p class="feedback-help">피드백은 운영자에게 전달됩니다. 학번이나 비밀번호 등 개인정보는 입력하지 마세요.</p>
+      <button class="plain-button site-primary" type="submit" id="feedback-send">보내기</button>
+    </form>
+    <section id="feedback-inbox" aria-labelledby="feedback-inbox-title" hidden>
+      <div class="feedback-inbox-heading">
+        <h3 id="feedback-inbox-title">받은 피드백</h3>
+        <button class="plain-button" type="button" id="feedback-refresh">새로고침</button>
+      </div>
+      <p id="feedback-inbox-status" role="status"></p>
+      <ol id="feedback-items"></ol>
+      <button class="plain-button" type="button" id="feedback-more" hidden>더 보기</button>
+    </section>
+    <div class="site-dialog-actions">
+      <form method="dialog"><button class="plain-button">닫기</button></form>
+    </div>
+  </div>
+</dialog>
+
 <script type="module" src="./src/main.js"></script>
+<script type="module" src="./src/account.js"></script>
 </body>
 </html>

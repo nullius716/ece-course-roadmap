@@ -468,3 +468,70 @@
     .sheet-bar nav { flex-wrap: wrap; }
     .sheet-bar nav a { padding-inline: 7px; font-size: 12px; }
   }
+
+  .site-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .site-actions { display: flex; gap: 5px; }
+  .sheet-bar nav { flex-wrap: wrap; }
+  .outside-approval {
+    padding: 1px 5px 6px;
+    text-align: left;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .outside-approval label { display: inline-flex; align-items: center; gap: 4px; }
+  .outside-approval input { margin: 0; accent-color: var(--accent); }
+  .site-dialog { width: min(460px, calc(100vw - 24px)); color: var(--accent); }
+  .site-dialog-body { display: grid; gap: 13px; padding: 13px; overflow-wrap: anywhere; }
+  .site-dialog-actions, .feedback-inbox-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .site-dialog .site-primary { background: var(--accent); color: var(--paper); }
+  .account-modes { display: flex; flex-wrap: wrap; gap: 5px; }
+  .account-modes [aria-pressed="true"] { background: var(--heading); font-weight: 700; }
+  .site-form { display: grid; gap: 8px; }
+  .site-form > label { display: grid; gap: 4px; font-weight: 600; }
+  .site-form :is(input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--grid);
+    padding: 7px;
+  }
+  #feedback-form textarea { resize: vertical; min-height: 85px; }
+  .site-form :is(input, select, textarea):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+  #account-submit, #feedback-send, #feedback-login { justify-self: start; }
+  .feedback-help, .feedback-meta { color: var(--muted); font-size: 12px; }
+  .feedback-inbox-heading h3 { margin: 0; font-size: 15px; }
+  #feedback-inbox { border-top: 1px solid var(--grid); padding-top: 10px; }
+  #feedback-items { max-height: min(26vh, 280px); overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+  #feedback-items > li { padding-block: 7px; border-bottom: 1px solid var(--grid); }
+  #feedback-items p { margin-top: 3px; white-space: pre-wrap; }
+  #feedback-more { margin-top: 5px; }
+
+
+  .plan-sync {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px 12px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 8px clamp(12px, 2.25vw, 32px);
+    background: var(--heading);
+    color: var(--accent);
+    font-size: 13px;
+  }
+  .plan-sync-choice { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
