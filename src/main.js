@@ -1115,6 +1115,29 @@ function renderCourseSheet() {
   renderCourseTotals(degreeCourses(allEntries()));
 }
 
+function renderSharedOutside(sharedOutside, programs) {
+  const addRow = document.querySelector('[data-add-course-row="outside"]').closest("tr");
+  const section = addRow.parentElement;
+  section.querySelectorAll("[data-shared-outside-row]").forEach(row => row.remove());
+
+  const pending = state.manual.filter(row => row.group === "program" && row.outsideApproval &&
+    (!activeTerm(row.term) || !validCredits(row.credits)) && showOutsideApproval(row, programs.get(row.programId)));
+  const rows = [...sharedOutside, ...pending];
+  const span = section.rows.length + rows.length;
+  for (const cell of section.rows[0].cells) {
+    if (cell.hasAttribute("rowspan")) cell.rowSpan = span;
+  }
+
+  addRow.insertAdjacentHTML("beforebegin", rows.map(row => {
+    const term = activeTerm(row.term) ? terms[row.term - 1] : "";
+    const source = programLabel(programs.get(row.programId));
+    const status = !term ? "수강 학기 선택 필요" : !validCredits(row.credits) ? "학점 입력 필요" : "";
+    return '<tr data-shared-outside-row><td class="course-name">' + html(row.name) + '</td>' +
+      '<td class="credit">' + html(row.credits) + '</td><td class="type">' + areaCodes.outside + '</td>' +
+      '<td>' + html(term || "—") + '</td>' + noteCell([source, status].filter(Boolean).join(" · ")) + '</tr>';
+  }).join(""));
+}
+
 function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus}) {
   const a = auditCredits(rows, sharedOutside);
   const values = {
@@ -1124,8 +1147,9 @@ function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus}) {
     elective: a.electives - a.designated - a.recognized, outside: a.recognized,
     free: a.free, "program-unassigned": sum(rows.filter(row => row.group === "program" && !row.programId))
   };
-  const current = activePrograms();
-  for (const program of current) {
+  const current = new Map(activePrograms().map(program => [program.id, program]));
+  renderSharedOutside(sharedOutside, current);
+  for (const program of current.values()) {
     values["program-" + program.id] = auditProgram(programRows, program).total;
   }
   document.querySelectorAll("[data-sum]").forEach(cell => {
@@ -1136,7 +1160,7 @@ function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus}) {
   document.querySelectorAll("[data-overlap-status]").forEach(label => {
     const {manualSlot, manualProgram} = label.closest("tr").dataset;
     const row = getManualSlot("program", Number(manualSlot), manualProgram);
-    const program = current.find(item => item.id === manualProgram);
+    const program = current.get(manualProgram);
     const control = label.closest(".outside-approval");
     control.hidden = !showOutsideApproval(row, program);
     control.querySelector("input").checked = Boolean(row?.outsideApproval);
