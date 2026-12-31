@@ -3,25 +3,23 @@
     font-family: "Pretendard", "Apple SD Gothic Neo", "맑은 고딕", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
     font-size: 14px;
     line-height: 1.45;
-    color: #1f3045;
-    background: #f1f4f8;
+    color: #20242a;
+    background: #f4f4f4;
     --paper: #fff;
-    --line: #536a86;
-    --grid: #aab9ca;
-    --heading: #dfe7f2;
-    --section: #d6e1ed;
-    --band: #eef2f7;
-    --muted: #43566f;
-    --accent: #3e5b84;
-    --focus: #3b6eaa;
-    --semester: #405b82;
-    --season: #466770;
-    --input: #e8eef6;
-    --input-hover: #d7e2ef;
-    --pass: #326854;
+    --line: #3c424a;
+    --grid: #adb2b9;
+    --heading: #e8e8e9;
+    --muted: #444b55;
+    --accent: #203451;
+    --focus: #2864b1;
+    --semester: #323941;
+    --season: #565d65;
+    --input: #efeff0;
+    --input-hover: #e1e2e4;
+    --pass: #206343;
     --pass-ink: #fff;
-    --check: #f3ddb0;
-    --check-ink: #513a18;
+    --check: #efb633;
+    --check-ink: #292004;
     --fail: #ffd4d1;
     --fail-ink: #7e2923;
   }
@@ -80,16 +78,6 @@
   }
   .sheet-bar nav a[aria-current="page"]:focus-visible { outline-color: #fff; }
   .sheet-bar nav a:not([aria-current]):hover { background: var(--input-hover); }
-  .sheet-bar nav a[data-screen-link="courses"]:not([aria-current]) {
-    background: #dce7f4;
-    border-color: #9cafd0;
-    color: #365373;
-  }
-  .sheet-bar nav a[data-screen-link="courses"]:not([aria-current]):hover { background: #d0dff0; }
-  .sheet-bar nav a[data-screen-link="courses"][aria-current="page"] {
-    background: #45638c;
-    border-color: #45638c;
-  }
 
   main { padding-block: 15px 24px; }
   .screen-guide {
@@ -152,13 +140,13 @@
     height: 24px;
     padding: 1px 2px;
     color: var(--muted);
-    background: var(--band);
+    background: #f7f7f7;
     font-size: 11px;
     white-space: nowrap;
   }
   .plan-sheet .semester-start { border-left: 2px solid var(--line); }
   .plan-sheet .term-sum > * {
-    background: var(--heading);
+    background: #eeeff0;
     border-top: 2px solid var(--line);
     border-bottom: 2px solid var(--line);
     font-weight: 600;
@@ -173,7 +161,7 @@
   .plan-sheet .term-sum .over-credit-limit { background: var(--fail); color: var(--fail-ink); }
   .plan-sheet .void {
     border: 0;
-    background: var(--band);
+    background: #f7f7f7;
   }
   .plan-sheet .plan-course { padding: 0; word-break: keep-all; overflow-wrap: anywhere; }
   .course-link {
@@ -192,12 +180,12 @@
   .audit-sheet .sheet-title-cell h2 { font-size: 15px; }
   .audit-sheet thead tr:last-child th {
     border-bottom: 2px solid var(--line);
-    background: var(--band);
+    background: #f7f7f7;
     color: var(--muted);
     font-size: 11px;
     white-space: nowrap;
   }
-  .audit-sheet .area { background: var(--section); }
+  .audit-sheet .area, .course-sheet tbody th.area { background: #eeeff0; }
   .audit-sheet .area-start > * { border-top: 2px solid var(--line); }
   .audit-sheet .area { border-right: 2px solid var(--line); }
   .audit-sheet th, .audit-sheet td { word-break: keep-all; overflow-wrap: anywhere; }
@@ -215,31 +203,8 @@
   .audit-top .program-settings-link { font-weight: 600; }
   .plan-sheet .area-short[title] { cursor: help; }
 
-  .course-sheet {
-    --course-row-height: 34px;
-    --course-accent: #385678;
-    --course-section: #d5e2f0;
-    --course-band: #e6edf6;
-    --course-input: #eff4fa;
-    --course-hover: #e0eaf6;
-    --course-grid: #adbed2;
-    font-size: 14px;
-  }
-  #general-table {
-    --course-accent: #355e66;
-    --course-section: #d2e5e6;
-    --course-band: #e0eef0;
-    --course-input: #edf5f6;
-    --course-hover: #deedef;
-    --course-grid: #a7bec4;
-  }
+  .course-sheet { --course-row-height: 34px; font-size: 14px; }
   .course-sheet :is(th, td) { height: var(--course-row-height); }
-  .course-sheet .sheet-title-cell {
-    background: var(--course-section);
-    border-color: var(--course-accent);
-  }
-  .course-sheet .sheet-title-cell h2 { color: var(--course-accent); }
-  .course-sheet td { border-color: var(--course-grid); }
   .course-sheet .area-col { width: 9%; }
   .course-sheet .sub-col { width: 13%; }
   .course-sheet .name-col { width: 25%; }
@@ -251,26 +216,22 @@
   .course-sheet .note-col { width: 11%; }
   .course-sheet .columns th {
     border-bottom: 2px solid var(--line);
-    background: var(--course-band);
-    color: var(--course-accent);
+    background: #f7f7f7;
+    color: var(--muted);
     font-size: 13px;
     white-space: nowrap;
   }
   .course-sheet tbody > tr:first-child > *,
-  .course-sheet tbody tr:has(> th.sub) > * { border-top: 3px solid var(--course-accent); }
-  .course-sheet tbody :is(th.area, th.sub) {
-    border-right: 2px solid var(--course-accent);
-    color: var(--course-accent);
-  }
-  .course-sheet tbody th.area { background: var(--course-section); }
-  .course-sheet tbody th.sub { background: var(--course-band); }
+  .course-sheet tbody tr:has(> th.sub) > * { border-top: 3px solid #252b34; }
+  .course-sheet tbody :is(th.area, th.sub) { border-right: 2px solid #252b34; }
+  .course-sheet tbody th.sub { background: #f7f7f7; }
   .course-sheet :is(th.area, th.sub, td.course-name, td.type, td.note) {
     overflow-wrap: anywhere;
     word-break: keep-all;
   }
   .course-sheet td.course-name { text-align: left; padding-inline: 8px; }
   .course-sheet :is(td.credit, td.sum, td.limit) { font-variant-numeric: tabular-nums; }
-  .course-sheet td.sum { background: var(--course-band); color: var(--course-accent); font-weight: 600; }
+  .course-sheet td.sum { background: #f5f5f5; font-weight: 600; }
   .course-sheet td.note { color: var(--muted); font-size: 12px; }
   .course-sheet .program-courses td.note { white-space: pre-line; }
   .course-sheet .course-row-add {
@@ -281,8 +242,8 @@
     color: var(--accent);
     background: var(--paper);
   }
-  .course-sheet .course-row-add:hover { background: var(--course-hover); }
-  .course-add-row td { background: var(--course-band); }
+  .course-sheet .course-row-add:hover { background: var(--input-hover); }
+  .course-add-row td { background: var(--input); }
   .course-add-row .course-row-add { margin-inline: 0; }
 
   #mypage { max-width: 720px; }
@@ -319,8 +280,8 @@
   .mypage-gpa-period { padding: 3px 5px; }
   .mypage-gpa-table select { min-height: 32px; text-align: center; }
   .mypage-gpa-table + .screen-guide { margin-top: 10px; }
-  .course-sheet :is(td.input-cell, td.entry-cell) { padding: 0; background: var(--course-input); }
-  .course-sheet :is(td.input-cell, td.entry-cell):hover { background: var(--course-hover); }
+  .course-sheet :is(td.input-cell, td.entry-cell) { padding: 0; background: var(--input); }
+  .course-sheet :is(td.input-cell, td.entry-cell):hover { background: var(--input-hover); }
   .cell-control {
     display: block;
     width: 100%;
@@ -393,15 +354,15 @@
   .term-clear {
     min-height: var(--course-row-height);
     border: 0;
-    border-left: 1px solid var(--course-grid);
+    border-left: 1px solid #b5bac2;
     border-radius: 0;
-    background: var(--course-band);
-    color: var(--course-accent);
+    background: #e4e4e5;
+    color: #26374f;
     font-size: 17px;
     line-height: 1;
   }
-  .term-clear:hover:not(:disabled) { background: var(--course-section); }
-  .term-clear:disabled { cursor: default; color: var(--muted); background: var(--course-input); }
+  .term-clear:hover:not(:disabled) { background: #d4d5d8; }
+  .term-clear:disabled { cursor: default; color: #636a74; background: #eeeeef; }
   .area-short { color: var(--muted); font-size: 11px; white-space: nowrap; }
   .plain-button {
     min-height: 33px;
@@ -514,7 +475,7 @@
   .reference-original { display: inline-flex; align-items: center; text-decoration: none; }
   .reference-preview img { display: block; width: 100%; height: auto; }
   .reference-preview[data-enlarged] img { width: auto; max-width: none; }
-  .reference-preview[data-enlarged] { background: var(--band); }
+  .reference-preview[data-enlarged] { background: #e7e8eb; }
   @media (max-width: 455px) {
     .sheet-bar nav { flex-wrap: wrap; }
     .sheet-bar nav a { padding-inline: 7px; font-size: 12px; }
