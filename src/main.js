@@ -768,18 +768,20 @@ function condition(name, value, threshold, ready = true) {
 
 function auditRows(label, lines, aggregate = null) {
   const labels = {pass: "충족", check: "확인 필요", fail: "미충족"};
+  const summary = aggregate
+    ? '<td rowspan="' + lines.length + '" class="audit-aggregate ' + aggregate.status + '">' +
+      html(aggregate.name) + '<small>' + fmt(aggregate.value) + " / " + aggregate.threshold.slice(1) +
+      "</small><small>" + html(aggregate.note) + "</small></td>"
+    : "";
   return lines.map((line, index) => {
     const area = index ? "" : '<th class="area" scope="rowgroup" rowspan="' + lines.length + '">' + html(label) + "</th>";
     const cell = '<td class="amount ' + (line.status ?? "") + '"' +
       (line.status ? ' title="' + labels[line.status] + '"' : "") + ">" + html(line.value) +
       (line.status ? '<span class="visually-hidden"> ' + labels[line.status] + "</span>" : "") + "</td>";
-    const summary = aggregate && !index
-      ? '<td rowspan="' + lines.length + '" class="audit-aggregate ' + aggregate.status + '">' +
-        html(aggregate.name) + '<small>' + fmt(aggregate.value) + " / " + aggregate.threshold.slice(1) +
-        "</small><small>" + html(aggregate.note) + "</small></td>" : "";
     return "<tr" + (index ? "" : ' class="area-start"') + ">" + area + '<th scope="row">' + html(line.name) +
       "</th>" + cell + '<td' + (aggregate ? "" : ' colspan="2"') + ">" + html(line.threshold) +
-      (line.note ? '<small class="audit-status">' + html(line.note) + "</small>" : "") + "</td>" + summary + "</tr>";
+      (line.note ? '<small class="audit-status">' + html(line.note) + "</small>" : "") + "</td>" +
+      (index === 0 ? summary : "") + "</tr>";
   }).join("");
 }
 
@@ -821,8 +823,10 @@ function renderAudit(planned) {
   const outsideNeedsReview = sharedOutside.some(row => row.needsOutsideReview);
   const current = activePrograms();
   const programResults = current.map(program => programAuditRows(programRows, program, overlapIds.has(program.id))).join("");
-  const mainTarget = current.length ? Math.min(...current.map(program => programTypes[program.type].target))
-    : programTypes.single.target;
+  const singleElectiveTarget = programTypes.single.target - graduation.majorRequired;
+  const electiveTarget = current.length
+    ? Math.min(...current.map(program => programTypes[program.type].target)) - graduation.majorRequired
+    : singleElectiveTarget;
   const generalReady = a.foundationCore >= graduation.foundationRequired && a.scienceFields >= graduation.scienceFields;
   const keys = [a.culture, a.history, a.society];
   const keysReady = keys.every(credits => credits >= graduation.keysPerArea);
@@ -838,7 +842,7 @@ function renderAudit(planned) {
     {name: "타과전선인정", value: a.recognized, threshold: "≤" + graduation.outsideElectiveLimit,
       status: a.outside > a.recognized || outsideNeedsReview ? "check" : "",
       note: outsideNeedsReview ? outsideReviewNote : ""}
-  ], condition("전선 합계", a.electives, mainTarget - graduation.majorRequired, designatedReady));
+  ], condition("전선 합계", a.electives, electiveTarget, designatedReady));
   const total = condition("총합", a.degree, graduation.degreeCredits);
   get("audit-rows").innerHTML = generalRows + auditRows("전필", [condition("전필", a.required, graduation.majorRequired)]) + electives +
     auditRows("자유", [{name: "자유", value: a.free, threshold: "—"}]) +
