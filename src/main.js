@@ -671,7 +671,6 @@ function auditCredits(rows, sharedOutside = []) {
     foundationCore, foundation, science, scienceFields: acceptedScience.size,
     culture, history, society, veritas, general: foundation + culture + history + society + veritas,
     required, designated, design, electives, outside, recognized, business, free,
-    major: required + electives,
     degree: raw - scienceExcluded - pending
   };
 }
@@ -828,7 +827,6 @@ function renderAudit(planned) {
   const keys = [a.culture, a.history, a.society];
   const keysReady = keys.every(credits => credits >= graduation.keysPerArea);
   const designatedReady = a.designated >= graduation.designatedCredits && a.design >= graduation.designCredits;
-  const mainReady = a.required >= graduation.majorRequired && designatedReady;
   const generalRows = auditRows("교양", [
     condition("학문의 기초", a.foundation, graduation.foundationRequired + graduation.scienceCredits, generalReady),
     condition("지성의 열쇠", a.culture + a.history + a.society, keys.length * graduation.keysPerArea, keysReady),
@@ -840,8 +838,7 @@ function renderAudit(planned) {
     {name: "타과전선인정", value: a.recognized, threshold: "≤" + graduation.outsideElectiveLimit,
       status: a.outside > a.recognized || outsideNeedsReview ? "check" : "",
       note: outsideNeedsReview ? outsideReviewNote : ""}
-  ], current.length ? condition("전정 합계", a.major, mainTarget, mainReady)
-    : condition("전선 합계", a.electives, mainTarget - graduation.majorRequired, designatedReady));
+  ], condition("전선 합계", a.electives, mainTarget - graduation.majorRequired, designatedReady));
   const total = condition("총합", a.degree, graduation.degreeCredits);
   get("audit-rows").innerHTML = generalRows + auditRows("전필", [condition("전필", a.required, graduation.majorRequired)]) + electives +
     auditRows("자유", [{name: "자유", value: a.free, threshold: "—"}]) +
@@ -1566,6 +1563,9 @@ get("mypage-program-rows").addEventListener("change", event => {
 });
 
 const referenceScreen = get("references");
+const screenLinks = document.querySelectorAll("[data-screen-link]");
+const screenScrollPositions = new Map();
+let displayedScreen;
 
 function loadReferenceAssets() {
   if (referenceScreen.dataset.loaded) return;
@@ -1597,7 +1597,7 @@ referenceScreen.addEventListener("click", event => {
   if (!enlarged) preview.scrollLeft = 0;
 });
 
-function showScreen(scroll = false) {
+function showScreen() {
   closeCoursePicker();
   const hash = location.hash.slice(1);
   const isCourseSection = ["general-courses", "major-courses", "program-courses"].includes(hash) ||
@@ -1607,20 +1607,34 @@ function showScreen(scroll = false) {
   const section = isCourseSection || isReferenceSection || hash === "audit" ? get(sectionId) : null;
   const activeScreen = hash === "references" || isReferenceSection ? "references"
     : hash === "courses" || isCourseSection ? "courses" : hash === "mypage" ? "mypage" : "plan";
+  const previousScrollY = window.scrollY;
+  const switchedScreen = displayedScreen !== undefined && displayedScreen !== activeScreen;
+  if (switchedScreen) screenScrollPositions.set(displayedScreen, previousScrollY);
+  displayedScreen = activeScreen;
   get("plan-screen").hidden = activeScreen !== "plan";
   get("courses").hidden = activeScreen !== "courses";
   get("mypage").hidden = activeScreen !== "mypage";
   referenceScreen.hidden = activeScreen !== "references";
   if (activeScreen === "references") loadReferenceAssets();
-  for (const link of document.querySelectorAll("[data-screen-link]")) {
+  for (const link of screenLinks) {
     if (link.dataset.screenLink === activeScreen) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   if (section) section.scrollIntoView({ block: "start", inline: "nearest" });
-  else if (scroll) window.scrollTo(0, 0);
+  else if (switchedScreen) window.scrollTo(0, screenScrollPositions.get(activeScreen) ?? previousScrollY);
 }
 
-window.addEventListener("hashchange", () => showScreen(true));
+history.scrollRestoration = "manual";
+for (const link of screenLinks) {
+  link.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash === link.hash) return;
+    history.pushState(null, "", link.hash);
+    showScreen();
+  });
+}
+window.addEventListener("hashchange", showScreen);
 
 get("plan-columns").innerHTML = '<col class="name-col"><col class="credit-col"><col class="area-col">'.repeat(4);
 for (const [id, title] of [["general-table", "교양 과목"], ["major-table", "전공·기타 과목"]]) {
