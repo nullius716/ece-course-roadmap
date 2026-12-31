@@ -21,7 +21,7 @@ function writeStorage(key, value) {
 }
 
 function plansMatch(left, right) {
-  const stable = plan => JSON.stringify(plan, (_key, value) =>
+  const stable = plan => JSON.stringify({...plan, firstYearBroad: plan?.firstYearBroad === true}, (_key, value) =>
     value && typeof value === "object" && !Array.isArray(value)
       ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
       : value);
@@ -33,7 +33,7 @@ function hasGuestPlan(plan) {
     Object.values(plan.choices).some(slots => slots.some(Boolean)) ||
     Object.values(plan.manualSlotMinimums).some(Boolean) ||
     plan.programSelections.some(selection => selection.type || selection.id) ||
-    Boolean(plan.firstYearLnl || plan.fifthYear || plan.gpaEligibleTerms.length);
+    Boolean(plan.firstYearLnl || plan.firstYearBroad || plan.fifthYear || plan.gpaEligibleTerms.length);
 }
 
 export function connectPlanSync({guestKey, capture, restore, readGuest}) {

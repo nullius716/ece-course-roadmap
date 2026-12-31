@@ -1,4 +1,4 @@
-import {courseDefinitions} from "./data/courses.js";
+import {broadAdmissionCourse, courseDefinitions} from "./data/courses.js";
 import {courseSchedules, fourYearTerms, programCourseSchedules, terms} from "./data/offerings.js";
 import {programCourses} from "./data/program-courses.js";
 import {programDefinitions} from "./data/programs.js";
@@ -183,6 +183,7 @@ function suggestedCourse(text, program) {
 }
 
 const courseKey = value => normalize(value).replace(/[·･.,()\-]/g, "");
+const broadAdmissionCourseKeys = new Set([broadAdmissionCourse.name, broadAdmissionCourse.code].map(courseKey));
 const businessElectiveCodes = new Set(graduation.businessElectiveCodes.map(courseKey));
 const graduateOutsideElectiveCodes = new Set(graduation.graduateOutsideElectiveCodes.map(courseKey));
 const outsideCandidateCodes = new Set([
@@ -440,7 +441,8 @@ function migrateOutsideApprovals(plan) {
 function emptyPlan() {
   return {
     entries: {}, manual: [], choices: {}, sequence: 0, manualSlotMinimums: {},
-    programSelections: restorePrograms(), firstYearLnl: "", fifthYear: false, gpaEligibleTerms: []
+    programSelections: restorePrograms(), firstYearLnl: "", firstYearBroad: false,
+    fifthYear: false, gpaEligibleTerms: []
   };
 }
 
@@ -467,6 +469,7 @@ function restorePlan(saved) {
   const plan = {
     ...defaults, ...loaded, entries: saved.entries ?? {}, choices: loaded.choices ?? {},
     manualSlotMinimums: loaded.manualSlotMinimums ?? {}, manual, programSelections,
+    firstYearBroad: loaded.firstYearBroad === true,
     gpaEligibleTerms: Array.isArray(loaded.gpaEligibleTerms)
       ? uniqueTerms(loaded.gpaEligibleTerms.filter(validGpaTerm)) : []
   };
@@ -526,6 +529,7 @@ function termCreditLimit(termIndex) {
   // 2026학년도 서울대 수강신청 안내의 전기·정보공학부 학부생 기준.
   // 정규학기와 계절학기는 학년마다 번갈아 배치된다.
   if (termIndex % 2 === 1) return registration.season;
+  if (termIndex === 0 && state.firstYearBroad) return registration.broadFirstTerm;
   if (termIndex < 4) return registration.firstYear;
   return state.gpaEligibleTerms.includes(termIndex + 1) ? registration.gpaEligible : registration.regular;
 }
@@ -549,14 +553,19 @@ function renderGpaTerms() {
   get("gpa-term-rows").innerHTML = rows.join("");
 }
 
-function lnlCreditAllowance(term, courses) {
-  // 수강신청 안내에 따라 해당 학기의 LnL 필수 교과목 학점에만 예외를 적용한다.
+function lnlAllowanceTerm(plannedByTerm) {
+  // 두 학기 중 실제로 1학점 예외를 적용하면 상한 이내가 되는 학기를 우선한다.
   if (state.firstYearLnl !== "yes") return 0;
-  const requiredCourse = firstYearLnlCourses.find(course => course.terms.includes(term));
-  if (!requiredCourse) return 0;
-  const scheduled = courses.some(course => course.credits === requiredCourse.credits &&
-    freePresetForName(course.name) === requiredCourse);
-  return scheduled ? requiredCourse.credits : 0;
+  const eligible = [1, 3].flatMap(term => {
+    const courses = plannedByTerm[term - 1];
+    const scheduled = courses.some(row => {
+      const course = freePresetForName(row.name);
+      return firstYearLnlCourses.includes(course) && row.credits === course.credits;
+    });
+    return scheduled ? [{term, excess: sum(courses) - termCreditLimit(term - 1)}] : [];
+  });
+  return (eligible.find(({excess}) => excess === registration.lnlExtraCredits) ??
+    eligible.find(({excess}) => excess > 0) ?? eligible[0])?.term ?? 0;
 }
 
 function setFirstYearLnl(choice) {
@@ -601,7 +610,7 @@ function courseCredits(course, entry = {}) {
 
 function allEntries() {
   const activeIds = new Set(activePrograms().map(program => program.id));
-  const selected = [];
+  const selected = state.firstYearBroad ? [broadAdmissionCourse] : [];
   for (const course of catalog) {
     const entry = state.entries[course.id];
     if (!entry || !activeTerm(entry.term)) continue;
@@ -610,8 +619,10 @@ function allEntries() {
       credits: courseCredits(course, entry)
     });
   }
-  return [...selected, ...state.manual.filter(row => row.name?.trim() && activeTerm(row.term) && validCredits(row.credits) &&
-    (row.group !== "program" || !row.programId || activeIds.has(row.programId)))];
+  const manual = state.manual.filter(row => row.name?.trim() && activeTerm(row.term) && validCredits(row.credits) &&
+    (row.group !== "program" || !row.programId || activeIds.has(row.programId)) &&
+    !(state.firstYearBroad && [row.name, row.code].some(value => broadAdmissionCourseKeys.has(courseKey(value)))));
+  return [...selected, ...manual];
 }
 
 function sum(rows) {
@@ -681,7 +692,7 @@ function optionsForTerm(value, recommended = [], blank = "학기 선택") {
 const areaCodes = {
   foundation: "기초", science: "기초", culture: "열쇠", history: "열쇠", society: "열쇠",
   veritas: "베리", required: "전필", designated: "전선필", elective: "전선",
-  outside: "타전", business: "타전", free: "자유", program: "복부전", pending: "보류"
+  outside: "타전", business: "타전", free: "자유", program: "복부전", pending: "보류", broad: "광역"
 };
 const familyGroups = {
   outside: ["outside", "business"], free: ["free"], program: ["program"]
@@ -845,6 +856,7 @@ function renderPlan(planned) {
   const programsById = new Map(activePrograms().map(program => [program.id, program]));
   const visibleTerms = activeTerms();
   const entries = visibleTerms.map((_, index) => planned.filter(course => course.term === index + 1));
+  const lnlTerm = lnlAllowanceTerm(entries);
   const plainCell = '<td class="semester-start">';
   const planYears = [];
   for (let start = 0; start < visibleTerms.length; start += 4) {
@@ -864,9 +876,11 @@ function renderPlan(planned) {
         const assigned = (course.programIds ?? [course.programId]).map(id => programsById.get(id)).filter(Boolean);
         const assignedLabel = assigned.map(programLabel).join(" / ");
         const area = assigned.length ? "다" + assigned[0].slot + (assigned.length > 1 ? "+" : "") : areaCodes[course.group];
-        return '<td class="semester-start plan-course"><button class="course-link" type="button" data-edit="' +
-          html(course.id) + '" title="' + html(course.name + " 학기 변경") + '">' +
-          html(course.name) + "</button></td><td>" + (course.credits ?? "—") +
+        const name = html(course.name);
+        const courseLabel = course.group === "broad" ? name :
+          '<button class="course-link" type="button" data-edit="' + html(course.id) +
+          '" title="' + html(course.name + " 학기 변경") + '">' + name + "</button>";
+        return '<td class="semester-start plan-course">' + courseLabel + "</td><td>" + (course.credits ?? "—") +
           '</td><td class="area-short"' + (assignedLabel ? ' title="' + html(assignedLabel) + '"' : "") + ">" +
           area + "</td>";
       }).join("");
@@ -877,11 +891,11 @@ function renderPlan(planned) {
       const total = sum(courses);
       const termIndex = start + index;
       const baseLimit = termCreditLimit(termIndex);
-      const lnlAllowance = lnlCreditAllowance(termIndex + 1, courses);
+      const lnlAllowance = termIndex + 1 === lnlTerm ? registration.lnlExtraCredits : 0;
       const limit = baseLimit + lnlAllowance;
       const overLimit = total > limit;
       const totalLabel = `${fmt(total)}학점${overLimit ? `, 상한 ${limit}학점 초과` : ""}`;
-      const limitDetail = lnlAllowance ? ` (기본 ${baseLimit}학점 + LnL 필수과목 ${lnlAllowance}학점)`
+      const limitDetail = lnlAllowance ? ` (기본 ${baseLimit}학점 + LnL 1회 예외 ${lnlAllowance}학점)`
         : baseLimit === 21 ? " (지도교수와 학과(부)장의 사전 승인 시)" : "";
       const limitLabel = `최대 ${limit}학점${limitDetail}`;
       return `<th class="semester-start">합계</th>
@@ -1114,6 +1128,14 @@ function renderCourseSheet() {
     index === 0 ? summaryCells("veritas", "≥" + graduation.veritasCredits, veritas.length) : ""
   )));
   bodies = majorBodies;
+  if (state.firstYearBroad) {
+    const course = broadAdmissionCourse;
+    section(['<tr>' + headCell("광역 필수", {colspan: 2}) +
+      '<td class="course-name">' + html(course.name) + '</td><td class="credit">' + course.credits +
+      '</td><td class="type">' + areaCodes.broad + '</td><td>' + html(terms[course.term - 1]) +
+      '</td><td class="sum">' + course.credits + '</td><td class="limit">필수</td>' +
+      noteCell(course.code + " · 1-1 교양 19학점 기준 · 첫 학기 이수 후 전공 배정") + '</tr>']);
+  }
   const required = byGroup("required");
   section(required.map((course, index) => fixedRow(course,
     index === 0 ? headCell("전공 필수", {colspan: 2, rowspan: required.length}) : "",
@@ -1478,6 +1500,14 @@ firstYearLnlPicker.addEventListener("change", () => {
   refresh();
 });
 
+const firstYearBroadPicker = get("first-year-broad");
+firstYearBroadPicker.addEventListener("change", () => {
+  state.firstYearBroad = firstYearBroadPicker.value === "yes";
+  renderCourseSheet();
+  store();
+  refresh();
+});
+
 const fifthYearPicker = get("fifth-year");
 fifthYearPicker.value = state.fifthYear ? "yes" : "no";
 fifthYearPicker.addEventListener("change", () => {
@@ -1609,6 +1639,7 @@ function renderSavedPlan(plan) {
   state = plan;
   setupChoices();
   firstYearLnlPicker.value = state.firstYearLnl;
+  firstYearBroadPicker.value = state.firstYearBroad ? "yes" : "no";
   fifthYearPicker.value = state.fifthYear ? "yes" : "no";
   syncPrograms();
   renderGpaTerms();
@@ -1623,10 +1654,10 @@ export const planSync = connectPlanSync({
   guestKey: storageKey,
   capture() {
     const {entries, manual, choices, sequence, manualSlotMinimums, programSelections,
-      firstYearLnl, fifthYear, gpaEligibleTerms} = state;
+      firstYearLnl, firstYearBroad, fifthYear, gpaEligibleTerms} = state;
     const selected = Object.fromEntries(Object.keys(choiceCounts).map(group => [group, choices[group]]));
     return structuredClone({entries, manual, choices: selected, sequence, manualSlotMinimums,
-      programSelections, firstYearLnl, fifthYear, gpaEligibleTerms});
+      programSelections, firstYearLnl, firstYearBroad, fifthYear, gpaEligibleTerms});
   },
   restore: (plan, storageOk = true) => {
     storageFailed = !storageOk;

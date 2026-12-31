@@ -30,6 +30,7 @@ export function validPlanWrite(revision, plan) {
       plan.programSelections.every(row => object(row) && optional(row.id, text) && optional(row.type, text)) &&
     count(plan.sequence, Number.MAX_SAFE_INTEGER) &&
     ["", "yes", "no"].includes(plan.firstYearLnl) && typeof plan.fifthYear === "boolean" &&
+    optional(plan.firstYearBroad, value => typeof value === "boolean") &&
     Array.isArray(plan.gpaEligibleTerms) && plan.gpaEligibleTerms.every(value => count(value, 100));
 }
 

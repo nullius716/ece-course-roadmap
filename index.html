@@ -133,21 +133,34 @@
     </article>
   </section>
   <section id="mypage" aria-labelledby="mypage-title" hidden>
-    <h2 id="mypage-title">MyPage</h2>
-    <table class="sheet-table mypage-table" aria-label="수강계획 설정">
-      <colgroup><col style="width:36%"><col style="width:64%"></colgroup>
+    <div class="mypage-heading">
+      <h2 id="mypage-title">MyPage</h2>
+      <p class="screen-guide">여기서 설정한 값에 맞게 수강계획표와 과목선택표가 변형됩니다</p>
+    </div>
+    <table class="sheet-table mypage-table mypage-settings-table" aria-label="수강계획 설정">
+      <colgroup><col><col class="mypage-setting-choice"></colgroup>
       <tbody>
         <tr>
-          <th scope="row"><label for="first-year-lnl">1학년 LnL</label></th>
-          <td><select id="first-year-lnl">
+          <th scope="row"><label for="first-year-lnl">1학년 LnL 여부</label>
+            <span class="mypage-setting-detail" id="lnl-setting-detail">(1-1과 1-2 중 한 학기는 1학점까지 초과 가능)</span></th>
+          <td><select id="first-year-lnl" aria-describedby="lnl-setting-detail">
             <option value="">선택</option>
             <option value="yes">O</option>
             <option value="no">X</option>
           </select></td>
         </tr>
         <tr>
-          <th scope="row"><label for="fifth-year">5학년 여부</label></th>
-          <td><select id="fifth-year">
+          <th scope="row"><label for="first-year-broad">광역 여부</label>
+            <span class="mypage-setting-detail" id="broad-setting-detail">(1-1 최대학점 22학점으로 증가)</span></th>
+          <td><select id="first-year-broad" aria-describedby="broad-setting-detail">
+            <option value="no">X</option>
+            <option value="yes">O</option>
+          </select></td>
+        </tr>
+        <tr>
+          <th scope="row"><label for="fifth-year">5학년 여부</label>
+            <span class="mypage-setting-detail" id="fifth-year-detail">(수강계획표 1행 증가)</span></th>
+          <td><select id="fifth-year" aria-describedby="fifth-year-detail">
             <option value="no">X</option>
             <option value="yes">O</option>
           </select></td>
@@ -270,5 +283,6 @@
 
 <script type="module" src="./src/main.js"></script>
 <script type="module" src="./src/account.js"></script>
+<!-- Vercel Web Analytics -->
 </body>
 </html>

@@ -247,10 +247,19 @@
   .course-add-row .course-row-add { margin-inline: 0; }
 
   #mypage { max-width: 720px; }
-  #mypage h2 { margin: 0 0 8px; font-size: 19px; }
+  .mypage-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+  .mypage-heading h2 { margin: 0; font-size: 19px; }
+  .mypage-heading .screen-guide { margin: 0; }
   .mypage-table { margin-top: 10px; }
   .mypage-table thead th { background: var(--heading); }
   .mypage-table td { padding: 0; }
+  .mypage-settings-table .mypage-setting-choice { width: 76px; }
+  .mypage-setting-detail { color: var(--muted); font-weight: 400; }
   .mypage-table select {
     width: 100%;
     min-height: 40px;

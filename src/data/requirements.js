@@ -56,13 +56,15 @@ export const programTypes = {
   joint: { label: "연합전공", target: 45 }
 };
 
-// 학기별 수강신청 상한. LnL은 해당 학기 필수과목을 배치할 때 그 학점만 더합니다.
+// 학기별 수강신청 상한. LnL 초과학점은 첫해 두 정규학기 중 한 번 적용합니다.
 export const registration = {
   firstYear: 19,
+  broadFirstTerm: 22,
   regular: 18,
   season: 9,
   gpaMinimum: 3.3,
   gpaEligible: 21,
+  lnlExtraCredits: 1,
   firstYearLnlCourseIds: ["roadmap-82", "roadmap-83"],
 };
 

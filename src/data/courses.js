@@ -3,6 +3,12 @@
 // group은 과목선택표 영역, track은 전공선택 메뉴 분류, aliases는 검색 별칭입니다.
 // 학점을 직접 입력받는 과목은 credits를 null로 둡니다.
 
+// 공과대학 광역모집 입학생의 전공 탐색 기초필수 교과목.
+export const broadAdmissionCourse = {
+  id: "M2177.008100", code: "M2177.008100", name: "공학 전공 탐색",
+  group: "broad", credits: 3, term: 1
+};
+
 // 전정 전필·선택전선은 2026학번 학부 이수과목 확인표, 과목명과 코드는 LikeSNU와 대조.
 export const courseDefinitions = [
   {"id": "roadmap-5", "name": "대학 글쓰기 1", "group": "foundation", "credits": 2},

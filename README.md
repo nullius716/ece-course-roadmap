@@ -68,6 +68,12 @@ npm run preview
 
 다전공 선택은 전기·정보공학부가 주전공인 학생 기준입니다. 예전 계획에 전정 복수·부전공으로 저장해 둔 수강 과목은 수강계획표에서 **보류**로 분류합니다. 전정 복수·부전공 공식 이수규정은 이수규정 화면에서 볼 수 있습니다. [전기·정보공학부 교과목이수규정](https://ece.snu.ac.kr/academics/undergraduate/requirements)
 
+### MyPage의 공과대학 광역모집과 LnL
+
+**광역 여부**를 O로 설정하면 1학년 1학기의 기본 상한이 22학점으로 바뀌고, **공학 전공 탐색(M2177.008100, 3학점)**이 과목선택표와 1학년 1학기 수강계획표에 표시됩니다. 첫 학기 교양 기준은 19학점이며 첫 학기를 마친 뒤 전공을 선택합니다. 공학 전공 탐색 학점은 학기·졸업 총학점에 반영하며, 전정의 공학개론 이수 요건은 전공 필수 항목에서 따로 확인합니다. [2026학년도 기초교양 수강편람](https://cse.snu.ac.kr/api/v1/file/1767745329278_%E2%98%852026%ED%95%99%EB%85%84%EB%8F%84%201%ED%95%99%EA%B8%B0%20%EA%B8%B0%EC%B4%88%EA%B5%90%EC%96%91%20%EC%88%98%EA%B0%95%ED%8E%B8%EB%9E%8C%28%EB%B0%B0%ED%8F%AC%29.pdf) · [공학 전공 탐색](https://likesnu.snu.ac.kr/usr/college/courseDetail.do?course_cd=M2177.008100) · [서울대 입학 후 전공 배정 안내](https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf#page=71)
+
+**1학년 LnL 여부**를 O로 설정하고 해당 교과목을 배치하면 1학년의 두 정규학기 중 한 학기에만 1학점을 더 허용합니다. 한도를 1학점 초과한 학기를 우선하며, 두 학기가 모두 해당하면 1학기부터 적용합니다. [2026학년도 수강신청 안내](https://cse.snu.ac.kr/api/v1/file/1767745329278_%E2%98%852026%ED%95%99%EB%85%84%EB%8F%84%201%ED%95%99%EA%B8%B0%20%EA%B8%B0%EC%B4%88%EA%B5%90%EC%96%91%20%EC%88%98%EA%B0%95%ED%8E%B8%EB%9E%8C%28%EB%B0%B0%ED%8F%AC%29.pdf)
+
 ### 전정 전공 데이터 출처
 
 2026학번 학부 이수과목 확인표의 전필 11개 항목과 선택전선 15개를 과목선택표에서 대조했습니다. 공학개론은 여러 과목에 해당하는 항목입니다. 과목번호별 최근 개설은 LikeSNU를 조회했고, 권장 배치는 제공된 학생회 로드맵과 학부 수강 공지를 대조했습니다. 회로 이론 및 실험은 M2608.003200, 3학점, 전선필, 2학년 2학기 권장, 최근 개설 2026-2학기입니다. 개설 이력은 미래 학기 개설을 보장하지 않습니다. 학점 판정 화면은 기존 2025학번 기준을 사용합니다. 2026학년도 권장 수강 교과과정표 첨부 PDF는 다운로드가 제한되어, 권장 학기는 제공된 로드맵 이미지와 열람 가능한 학부 공지를 근거로 대조했습니다.
@@ -132,3 +138,7 @@ on conflict do nothing;
 기존 Vercel 프로젝트 **Settings → Environment Variables**에서 위 세 값 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`를 **Production** 환경에 등록합니다. `npm run build`가 통과하면 이번 업데이트 파일을 커밋해서 `main`에 푸시합니다. `dist`는 기존처럼 빌드 결과이고 `api/roadmap.js`는 Vercel이 별도로 함수로 배포합니다.
 
 프로덕션 배포가 **Ready**가 되면 실제 사이트에서 회원가입·로그인·피드백을 확인합니다. 로컬과 배포 사이트의 로그인 쿠키는 도메인별로 적용됩니다. [Vercel Functions](https://vercel.com/docs/functions/runtimes/node-js)
+
+### 비회원 방문 통계
+
+Vercel 프로젝트의 **Analytics → Enable**을 누른 뒤 `main`에 푸시합니다. 설정을 켜기 전에 배포했다면 **Deployments → 최신 Production 배포 → Redeploy**에서 새로 배포합니다. 프로덕션 빌드에 Vercel 방문 집계 스크립트가 들어갑니다. 배포 후 공개 주소를 열고 **Analytics → Production → Visitors**에서 방문자 수를 확인합니다. 로그인 여부에 관계없이 같은 방식으로 집계합니다. [Vercel Web Analytics 시작하기](https://vercel.com/docs/analytics/quickstart)
