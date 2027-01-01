@@ -47,17 +47,49 @@
     margin-inline: auto;
     padding-inline: clamp(12px, 2.25vw, 32px);
   }
-  .site-brand { padding-block: 11px 8px; }
-  .site-brand h1 {
-    color: #17283c;
-    font-size: clamp(17px, 2.2vw, 26px);
-    line-height: 1.25;
+  .site-brand {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding-block: 9px 8px;
+  }
+  .site-logo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 5px clamp(10px, 1.3vw, 18px);
+    border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--paper));
+    color: var(--accent);
+    font-size: clamp(16px, 2.2vw, 24px);
+    line-height: 1.2;
     letter-spacing: -.035em;
     word-break: keep-all;
+  }
+  .site-logo::before, .site-logo::after {
+    content: "";
+    position: absolute;
+    inline-size: 16px;
+    block-size: 9px;
+    border: solid currentColor;
+    pointer-events: none;
+  }
+  .site-logo::before {
+    inset-block-start: -1px;
+    inset-inline-start: -1px;
+    border-width: 2px 0 0 2px;
+  }
+  .site-logo::after {
+    inset-block-end: -1px;
+    inset-inline-end: -1px;
+    border-width: 0 2px 2px 0;
   }
   .sheet-bar nav {
     display: flex;
     align-items: flex-end;
+    flex-wrap: wrap;
     gap: 5px;
   }
   .sheet-bar nav a {
@@ -95,10 +127,10 @@
   }
   .worksheet > section { min-width: 0; }
   .scroll-sheet { overflow-x: auto; }
-  #audit, .course-block { scroll-margin-top: 106px; }
+  #audit, .course-block { scroll-margin-top: max(106px, var(--screen-anchor-offset, 0px)); }
   .course-block + .course-block { margin-top: 14px; }
   .course-block .course-sheet { width: 75%; min-width: 780px; margin-inline: auto; zoom: .75; }
-  .program-courses { scroll-margin-top: 142px; }
+  .program-courses { scroll-margin-top: calc(max(106px, var(--screen-anchor-offset, 0px)) + 36px); }
 
   .sheet-table {
     width: 100%;
@@ -449,7 +481,7 @@
   .reference-index { gap: 5px 15px; margin-top: 6px; font-size: 13px; font-weight: 600; }
   .reference-index a { min-height: 28px; display: inline-flex; align-items: center; }
   .reference-card {
-    scroll-margin-top: 106px;
+    scroll-margin-top: max(106px, var(--screen-anchor-offset, 0px));
     border: 2px solid var(--line);
     background: var(--paper);
   }
@@ -476,21 +508,26 @@
   .reference-preview img { display: block; width: 100%; height: auto; }
   .reference-preview[data-enlarged] img { width: auto; max-width: none; }
   .reference-preview[data-enlarged] { background: #e7e8eb; }
+  .site-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+  .site-actions .plain-button {
+    min-height: 44px;
+    padding: 6px clamp(9px, 1.25vw, 16px);
+    font-size: 15px;
+  }
+  #account-open { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
   @media (max-width: 455px) {
-    .sheet-bar nav { flex-wrap: wrap; }
+    .site-brand { column-gap: 8px; }
+    .site-logo { flex-shrink: 0; }
+    .site-actions .plain-button { padding-inline: 8px; font-size: 14px; }
     .sheet-bar nav a { padding-inline: 7px; font-size: 12px; }
   }
-
-  .site-brand {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-  }
-  .site-actions { display: flex; gap: 5px; max-width: 100%; margin-inline-start: auto; }
-  #account-open { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-  .sheet-bar nav { flex-wrap: wrap; }
   .outside-approval {
     padding: 1px 5px 6px;
     text-align: left;

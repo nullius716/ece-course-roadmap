@@ -1567,6 +1567,7 @@ get("mypage-program-rows").addEventListener("change", event => {
 });
 
 const referenceScreen = get("references");
+const screenHeader = document.querySelector(".sheet-bar");
 const screenLinks = document.querySelectorAll("[data-screen-link]");
 const screenScrollPositions = new Map();
 let displayedScreen;
@@ -1624,8 +1625,12 @@ function showScreen() {
     if (link.dataset.screenLink === activeScreen) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (section) section.scrollIntoView({ block: "start", inline: "nearest" });
-  else if (switchedScreen) window.scrollTo(0, screenScrollPositions.get(activeScreen) ?? previousScrollY);
+  if (section) {
+    document.documentElement.style.setProperty("--screen-anchor-offset", screenHeader.offsetHeight + 8 + "px");
+    section.scrollIntoView({ block: "start", inline: "nearest" });
+  } else if (switchedScreen) {
+    window.scrollTo(0, screenScrollPositions.get(activeScreen) ?? previousScrollY);
+  }
 }
 
 history.scrollRestoration = "manual";
