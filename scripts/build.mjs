@@ -1,5 +1,14 @@
 import {cp, mkdir, readFile, rm, writeFile} from "node:fs/promises";
 
+function openGraphUrls() {
+  const imagePath = "/assets/og-image.png?v=5";
+  const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (!productionDomain) return `<meta property="og:image" content="${imagePath}">`;
+  const site = new URL(`https://${productionDomain}`);
+  return `<meta property="og:url" content="${site.origin}/">
+<meta property="og:image" content="${site.origin}${imagePath}">`;
+}
+
 function webAnalyticsMarkup() {
   if (process.env.VERCEL_ENV !== "production") return "";
   let scriptPath = "/_vercel/insights/script.js";
@@ -27,5 +36,7 @@ for (const path of ["src", "assets"]) {
   await cp(new URL(path, project), new URL(path, output), {recursive: true});
 }
 const index = await readFile(new URL("index.html", project), "utf8");
-await writeFile(new URL("index.html", output), index.replace("<!-- Vercel Web Analytics -->", webAnalyticsMarkup()));
+await writeFile(new URL("index.html", output), index
+  .replace("<!-- Open Graph URLs -->", openGraphUrls())
+  .replace("<!-- Vercel Web Analytics -->", webAnalyticsMarkup()));
 console.log("Build complete: dist/");
