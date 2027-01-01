@@ -8,18 +8,24 @@ const actions = {login: "로그인", signup: "인증번호 보내기", verify: "
   recover: "재설정 인증번호 보내기", reset: "비밀번호 변경"};
 const instructions = {
   login: "이메일과 비밀번호를 입력하세요.",
-  signup: "가입에 사용할 이메일과 8자 이상의 비밀번호를 입력하세요.",
+  signup: "이름, 이메일, 8자 이상의 비밀번호를 입력하세요.",
   verify: "가입할 때 입력한 이메일과 인증번호를 입력하세요.",
   recover: "계정의 이메일 주소를 입력하세요.",
   reset: "이메일 인증번호와 새 비밀번호를 입력하세요."
 };
 const authStatus = get("account-status");
+const accountButton = get("account-open");
 const accountDialog = get("account-dialog");
 const accountModes = get("account-modes");
 const accountForm = get("account-form");
 const accountSubmit = get("account-submit");
+const nameInput = accountForm.elements.namedItem("name");
 const password = accountForm.elements.password;
 const code = accountForm.elements.code;
+const profileForm = get("account-profile");
+const profileName = profileForm.elements.namedItem("name");
+const profileSave = get("account-profile-save");
+const profileStatus = get("account-profile-status");
 const logoutButton = get("account-logout");
 const feedbackStatus = get("feedback-status");
 const feedbackDialog = get("feedback-dialog");
@@ -45,8 +51,12 @@ let submissionScreen = "plan";
 
 function chooseMode(next) {
   mode = next;
+  const usesName = mode === "signup";
   const usesPassword = ["login", "signup", "reset"].includes(mode);
   const usesCode = ["verify", "reset"].includes(mode);
+  nameInput.value = "";
+  nameInput.disabled = !usesName;
+  nameInput.required = usesName;
   password.value = "";
   code.value = "";
   password.disabled = !usesPassword;
@@ -55,6 +65,7 @@ function chooseMode(next) {
   password.autocomplete = mode === "login" ? "current-password" : "new-password";
   code.disabled = !usesCode;
   code.required = usesCode;
+  get("account-name-field").hidden = !usesName;
   get("account-password-field").hidden = !usesPassword;
   get("account-code-field").hidden = !usesCode;
   accountSubmit.textContent = actions[mode];
@@ -63,6 +74,11 @@ function chooseMode(next) {
     const active = button.dataset.accountMode === (mode === "reset" ? "recover" : mode);
     button.setAttribute("aria-pressed", String(active));
   }
+}
+
+function updateGreeting() {
+  const greeting = user?.name ? user.name + "님 반갑습니다!" : "반갑습니다!";
+  accountButton.textContent = user ? greeting : "로그인";
 }
 
 function showSession(sessionUser, isOperator = false) {
@@ -74,9 +90,12 @@ function showSession(sessionUser, isOperator = false) {
     authStatus.textContent = "계정 수강계획을 불러오려면 다시 로그인하세요.";
   });
   operator = Boolean(user && isOperator);
-  get("account-open").textContent = user ? "계정" : "로그인";
+  updateGreeting();
   accountForm.hidden = !ready || Boolean(user);
   accountModes.hidden = accountForm.hidden;
+  profileForm.hidden = !user;
+  profileName.value = user?.name ?? "";
+  profileStatus.textContent = "";
   logoutButton.hidden = !user;
   feedbackForm.hidden = !user;
   get("feedback-login").hidden = !ready || Boolean(user);
@@ -134,7 +153,7 @@ async function readFeedback(reset) {
   }
 }
 
-get("account-open").addEventListener("click", () => {
+accountButton.addEventListener("click", () => {
   resumeFeedback = false;
   accountDialog.showModal();
 });
@@ -156,8 +175,11 @@ accountModes.addEventListener("click", event => {
   if (!accountPending && Object.hasOwn(actions, next)) chooseMode(next);
 });
 accountDialog.addEventListener("close", () => {
+  nameInput.value = "";
   password.value = "";
   code.value = "";
+  profileName.value = user?.name ?? "";
+  profileStatus.textContent = "";
 });
 
 accountForm.addEventListener("submit", async event => {
@@ -194,6 +216,36 @@ accountForm.addEventListener("submit", async event => {
   } finally {
     accountPending = false;
     accountSubmit.disabled = false;
+  }
+});
+
+profileForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!user || profileSave.disabled) return;
+  const sessionUser = user;
+  const name = profileName.value;
+  profileSave.disabled = true;
+  profileName.readOnly = true;
+  profileStatus.textContent = "저장 중…";
+  try {
+    const result = await requestApi({body: {action: "update-name", name}});
+    if (user !== sessionUser) return;
+    user.name = result.name;
+    profileName.value = result.name;
+    updateGreeting();
+    profileStatus.textContent = "이름을 저장했어요.";
+  } catch (error) {
+    if (user !== sessionUser) return;
+    if (error.status === 401) {
+      chooseMode("login");
+      showSession(null);
+      authStatus.textContent = error.message;
+    } else {
+      profileStatus.textContent = error.message;
+    }
+  } finally {
+    profileSave.disabled = false;
+    profileName.readOnly = false;
   }
 });
 

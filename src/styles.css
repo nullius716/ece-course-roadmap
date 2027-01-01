@@ -488,7 +488,8 @@
     flex-wrap: wrap;
     gap: 6px 14px;
   }
-  .site-actions { display: flex; gap: 5px; }
+  .site-actions { display: flex; gap: 5px; max-width: 100%; margin-inline-start: auto; }
+  #account-open { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
   .sheet-bar nav { flex-wrap: wrap; }
   .outside-approval {
     padding: 1px 5px 6px;
@@ -524,7 +525,7 @@
     outline: 2px solid var(--focus);
     outline-offset: -2px;
   }
-  #account-submit, #feedback-send, #feedback-login { justify-self: start; }
+  #account-submit, #account-profile-save, #feedback-send, #feedback-login { justify-self: start; }
   .feedback-help, .feedback-meta { color: var(--muted); font-size: 12px; }
   .feedback-inbox-heading h3 { margin: 0; font-size: 15px; }
   #feedback-inbox { border-top: 1px solid var(--grid); padding-top: 10px; }

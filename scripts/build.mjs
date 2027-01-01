@@ -1,7 +1,7 @@
 import {cp, mkdir, readFile, rm, writeFile} from "node:fs/promises";
 
 function openGraphUrls() {
-  const imagePath = "/assets/og-image.png?v=5";
+  const imagePath = "/assets/og-image.png?v=6";
   const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (!productionDomain) return `<meta property="og:image" content="${imagePath}">`;
   const site = new URL(`https://${productionDomain}`);

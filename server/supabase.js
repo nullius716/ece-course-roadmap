@@ -27,6 +27,9 @@ export function openSupabase() {
     auth(path, options = {}) {
       return call("/auth/v1/" + path, {...options, key: publishableKey});
     },
+    authAdminUser(id, options = {}) {
+      return call("/auth/v1/admin/users/" + encodeURIComponent(id), {...options, key: secretKey});
+    },
     async table(name, options = {}) {
       const {ok, data} = await call("/rest/v1/" + name, {
         prefer: "return=minimal", ...options, key: secretKey

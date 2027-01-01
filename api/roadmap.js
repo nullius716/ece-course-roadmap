@@ -99,6 +99,22 @@ function credentials(body, {password = false, newPassword = false, code = false}
   return fields;
 }
 
+function accountName(value) {
+  const name = typeof value === "string" ? value.trim() : "";
+  return name.length <= 40 && !/[\p{Cc}\p{Bidi_Control}]/u.test(name) ? name : "";
+}
+
+function requiredAccountName(value) {
+  const name = accountName(value);
+  if (!name) throw new HttpError(400, "이름을 1~40자로 입력해 주세요.");
+  return name;
+}
+
+function nameFromAuthUser(user) {
+  const metadata = user?.user_metadata;
+  return accountName(metadata?.full_name) || accountName(metadata?.name);
+}
+
 function authResult(result, fallback, {hideDuplicate = false} = {}) {
   if (result.ok) return result.data;
   const code = result.data?.error_code ?? result.data?.code;
@@ -146,7 +162,8 @@ async function startSession(db, cookie, providerSession) {
       token_hash: sessionHash(id), user_id: user.id, email: user.email,
       expires_at: new Date(now + sessionAge * 1000).toISOString()
     }});
-    return json({user: {id: user.id, email: user.email}, isOperator}, 200, {"Set-Cookie": cookie.header(id, sessionAge)});
+    return json({user: {id: user.id, email: user.email, name: nameFromAuthUser(user)}, isOperator},
+      200, {"Set-Cookie": cookie.header(id, sessionAge)});
   } finally {
     await endProviderSession(db, token);
   }
@@ -166,8 +183,12 @@ async function handleGet(db, request, cookie) {
     return json({record: await loadPlan(db, userId)});
   }
   if (params.get("view") !== "feedback") {
-    const user = session ? {id: session.user_id, email: session.email} : null;
-    const isOperator = user ? await canReadFeedback(db, user.id) : false;
+    const [isOperator, profile] = session ? await Promise.all([
+      canReadFeedback(db, session.user_id),
+      db.authAdminUser(session.user_id).catch(() => null)
+    ]) : [false, null];
+    const name = profile?.ok ? nameFromAuthUser(profile.data) : "";
+    const user = session ? {id: session.user_id, email: session.email, name} : null;
     const headers = !session && cookie.hash ? {"Set-Cookie": cookie.header("", 0)} : {};
     return json({user, isOperator}, 200, headers);
   }
@@ -203,7 +224,10 @@ async function handlePost(db, request, cookie) {
   const body = await readBody(request);
   switch (body.action) {
     case "signup": {
-      const result = await db.auth("signup", {method: "POST", body: credentials(body, {newPassword: true})});
+      const name = requiredAccountName(body.name);
+      const result = await db.auth("signup", {method: "POST", body: {
+        ...credentials(body, {newPassword: true}), data: {full_name: name}
+      }});
       const data = authResult(result, "가입 인증번호를 보내지 못했습니다.", {hideDuplicate: true});
       if (data?.access_token) {
         await endProviderSession(db, data.access_token);
@@ -229,6 +253,15 @@ async function handlePost(db, request, cookie) {
     }
     case "reset":
       return resetPassword(db, body);
+    case "update-name": {
+      const session = await activeSession(db, cookie);
+      if (!session) throw new HttpError(401, "이름을 저장하려면 다시 로그인하세요.");
+      const name = requiredAccountName(body.name);
+      authResult(await db.authAdminUser(session.user_id, {
+        method: "PUT", body: {user_metadata: {full_name: name}}
+      }), "이름을 저장하지 못했습니다. 다시 시도해 주세요.");
+      return json({name});
+    }
     case "logout":
       if (cookie.hash) await db.table(sessionTable, {method: "DELETE", params: {token_hash: "eq." + cookie.hash}});
       return json({ok: true}, 200, {"Set-Cookie": cookie.header("", 0)});
