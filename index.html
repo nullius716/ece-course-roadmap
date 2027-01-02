@@ -303,7 +303,16 @@
 <dialog id="new-year-dialog" class="new-year-dialog" aria-labelledby="new-year-title">
   <form method="dialog">
     <button class="plain-button new-year-close" type="submit" aria-label="새해 인사 닫기" autofocus>×</button>
-    <h2 id="new-year-title">새해 복 많이 받으세요</h2>
+    <h2 id="new-year-title" aria-label="새해 복 많이 받으세요!">
+      <span class="new-year-arc" aria-hidden="true">
+        <span><span style="--rise: .30em; --tilt: -13deg">새</span><span style="--rise: .16em; --tilt: -10deg">해</span></span>
+        <span><span style="--rise: .02em; --tilt: -6deg">복</span></span>
+        <span><span style="--rise: -.06em; --tilt: -3deg">많</span><span style="--rise: -.09em; --tilt: 0deg">이</span></span>
+        <span><span style="--rise: -.06em; --tilt: 4deg">받</span><span style="--rise: .01em; --tilt: 7deg">으</span><span style="--rise: .11em; --tilt: 10deg">세</span><span style="--rise: .23em; --tilt: 13deg">요</span><span style="--rise: .31em; --tilt: 15deg">!</span></span>
+      </span>
+    </h2>
+    <img class="new-year-dog" src="./assets/new-year-dog.webp" width="1024" height="1536"
+         alt="정면을 바라보는 크림색 강아지" loading="lazy" decoding="async">
   </form>
 </dialog>
 

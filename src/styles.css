@@ -441,21 +441,36 @@
   dialog::backdrop { background: #17283c66; }
   .new-year-dialog {
     width: min(600px, calc(100% - 32px));
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: #444;
+    background: #000;
+    color: #fff;
   }
   .new-year-dialog form {
-    display: grid;
-    place-items: center;
-    min-height: clamp(200px, 55vw, 280px);
-    padding: 60px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 60px 16px 14px;
     text-align: center;
   }
   .new-year-dialog h2 {
-    font-size: clamp(25px, 6vw, 42px);
-    line-height: 1.2;
-    letter-spacing: -.04em;
-    word-break: keep-all;
+    font-size: clamp(19px, 6vw, 40px);
+    line-height: 1.35;
+  }
+  .new-year-arc {
+    display: flex;
+    gap: .24em;
+  }
+  .new-year-arc > span { display: flex; }
+  .new-year-arc > span > span {
+    transform: translateY(var(--rise)) rotate(var(--tilt));
+  }
+  .new-year-dog {
+    display: block;
+    width: auto;
+    height: min(350px, 50vh);
+    max-width: 100%;
+    object-fit: contain;
   }
   .new-year-close {
     position: absolute;
@@ -464,9 +479,12 @@
     min-width: 44px;
     min-height: 44px;
     padding: 0;
+    border-color: #555;
+    background: #161616;
     font-size: 24px;
     line-height: 1;
   }
+  .new-year-close:hover { background: #292929; }
   .editor-title { padding: 10px; border-bottom: 1px solid var(--line); background: var(--heading); }
   .editor-title h2 { font-size: 16px; }
   .editor-body { display: grid; gap: 9px; padding: 11px; }
