@@ -665,10 +665,11 @@ function auditCredits(rows, sharedOutside = []) {
   const electives = designated + creditIn("elective") + recognized - leadershipGeneralCredits;
   const free = creditIn("free") + leadershipGeneralCredits;
   const raw = sum(rows);
-  const scienceExcluded = creditIn("science") - science;
+  const sciencePlanned = creditIn("science");
+  const scienceExcluded = sciencePlanned - science;
   const pending = creditIn("pending");
   return {
-    foundationCore, foundation, science, scienceFields: acceptedScience.size,
+    foundationCore, foundation, science, sciencePlanned, scienceFields: acceptedScience.size,
     culture, history, society, veritas, general: foundation + culture + history + society + veritas,
     required, designated, design, electives, outside, recognized, business, free,
     degree: raw - scienceExcluded - pending
@@ -1097,7 +1098,10 @@ function renderCourseSheet() {
     (id ? ' id="' + id + '" class="program-courses"' : "") + ">" + rows.join("") + "</tbody>");
   const foundation = byGroup("foundation");
   const science = byGroup("science");
-  const scienceNotes = [`화학·생물·통계 중 ${graduation.scienceFields}분야. 이론·실험은 같은 학기에 배치.`];
+  const scienceNotes = [
+    `화학·생물·통계 중 ${graduation.scienceFields}분야에서 각 4학점 인정.`,
+    "화학 1과 화학실험 1처럼 짝이 맞는 이론과 실험을 같은 학기에 배치해야 졸업 학점으로 인정됨."
+  ];
   for (const course of science) {
     const offering = recentOfferingNote(course);
     if (offering) scienceNotes.push(course.name + " · " + offering);
@@ -1216,7 +1220,7 @@ function renderSharedOutside(sharedOutside, programs, blockedOutsideCodes) {
 function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus, blockedOutsideCodes}) {
   const a = auditCredits(rows, sharedOutside);
   const values = {
-    foundation: a.foundationCore, science: a.science, culture: a.culture,
+    foundation: a.foundationCore, science: a.sciencePlanned, culture: a.culture,
     history: a.history, society: a.society, veritas: a.veritas, required: a.required,
     design: a.design, designatedRemainder: a.designated - a.design,
     elective: a.electives - a.designated - a.recognized, outside: a.recognized,
@@ -1229,6 +1233,12 @@ function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus, bl
   }
   document.querySelectorAll("[data-sum]").forEach(cell => {
     cell.textContent = fmt(values[cell.dataset.sum] ?? 0);
+    if (cell.dataset.sum === "science") {
+      const recognized = document.createElement("small");
+      recognized.className = "course-area-note";
+      recognized.textContent = `졸업 인정 ${fmt(a.science)}학점`;
+      cell.append(recognized);
+    }
   });
   const count = document.querySelector("[data-overlap-count]");
   if (count) count.textContent = "중복 " + sharedOutside.length + "/" + graduation.overlapCourseLimit;
