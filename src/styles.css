@@ -117,6 +117,10 @@
     font-size: 13px;
     word-break: keep-all;
   }
+  .course-selection-guide {
+    max-width: 900px;
+    margin: 0 auto 12px;
+  }
   .worksheet {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(270px, 3fr);
@@ -435,6 +439,34 @@
     background: var(--paper);
   }
   dialog::backdrop { background: #17283c66; }
+  .new-year-dialog {
+    width: min(600px, calc(100% - 32px));
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .new-year-dialog form {
+    display: grid;
+    place-items: center;
+    min-height: clamp(200px, 55vw, 280px);
+    padding: 60px 24px;
+    text-align: center;
+  }
+  .new-year-dialog h2 {
+    font-size: clamp(25px, 6vw, 42px);
+    line-height: 1.2;
+    letter-spacing: -.04em;
+    word-break: keep-all;
+  }
+  .new-year-close {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 24px;
+    line-height: 1;
+  }
   .editor-title { padding: 10px; border-bottom: 1px solid var(--line); background: var(--heading); }
   .editor-title h2 { font-size: 16px; }
   .editor-body { display: grid; gap: 9px; padding: 11px; }

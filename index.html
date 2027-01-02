@@ -77,7 +77,8 @@
 
   </div></div>
 
-  <section id="courses" aria-label="과목선택표" hidden>
+  <section id="courses" aria-label="과목선택표" aria-describedby="course-selection-guide" hidden>
+    <p id="course-selection-guide" class="screen-guide course-selection-guide">전공과목은 권장 배치 학기가 아닌 학기에 과목이 개설되지 않을 확률이 높습니다. 전공과목 권장로드맵을 따라가시는 것을 권장합니다</p>
     <datalist id="free-course-list"></datalist>
     <div id="program-course-lists"></div>
     <div id="course-sheet">
@@ -299,6 +300,21 @@
   </div>
 </dialog>
 
+<dialog id="new-year-dialog" class="new-year-dialog" aria-labelledby="new-year-title">
+  <form method="dialog">
+    <button class="plain-button new-year-close" type="submit" aria-label="새해 인사 닫기" autofocus>×</button>
+    <h2 id="new-year-title">새해 복 많이 받으세요</h2>
+  </form>
+</dialog>
+
+<script type="module">
+  const now = Date.now();
+  const firstDay = Date.parse("2027-01-01T00:00:00+09:00");
+  const expiresAt = Date.parse("2027-01-14T00:00:00+09:00");
+  if (now >= firstDay && now < expiresAt) {
+    document.getElementById("new-year-dialog").showModal();
+  }
+</script>
 <script type="module" src="./src/main.js"></script>
 <script type="module" src="./src/account.js"></script>
 <!-- Vercel Web Analytics -->
