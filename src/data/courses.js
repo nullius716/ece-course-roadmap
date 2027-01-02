@@ -26,7 +26,7 @@ export const courseDefinitions = [
   {"id": "roadmap-17", "name": "컴퓨터의 개념 및 실습", "group": "foundation", "credits": 3, "note": "1-1 권장"},
   {"id": "roadmap-18", "name": "공학수학 1", "group": "foundation", "credits": 3, "note": "1-2 권장"},
   {"id": "roadmap-19", "name": "공학수학 2", "group": "foundation", "credits": 3, "note": "2-1 권장"},
-  {"id": "roadmap-20", "name": "화학", "group": "science", "credits": 3, "note": "* 이론 과목에 해당하는 실험 과목을 수강해야 함  *같은 분야의 과목 2개 이상 선택시 한 과목만 졸업학점으로 인정", "field": "화학", "pair": 1},
+  {"id": "roadmap-20", "name": "화학", "group": "science", "credits": 3, "field": "화학", "pair": 1},
   {"id": "roadmap-21", "name": "화학실험", "group": "science", "credits": 1, "field": "화학", "pair": 1},
   {"id": "roadmap-22", "name": "화학 1", "group": "science", "credits": 3, "field": "화학", "pair": 2},
   {"id": "roadmap-23", "name": "화학실험 1", "group": "science", "credits": 1, "field": "화학", "pair": 2},

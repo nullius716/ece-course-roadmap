@@ -643,7 +643,7 @@ function auditCredits(rows, sharedOutside = []) {
   const orderedPairs = [...scienceGroups.values()].sort((a, b) => a[0].term - b[0].term || a[0].pair - b[0].pair);
   for (const pair of orderedPairs) {
     const [first, second] = pair;
-    if (!second || first.term !== second.term || acceptedScience.has(first.field)) continue;
+    if (!second || acceptedScience.has(first.field)) continue;
     acceptedScience.set(first.field, sum(pair));
   }
   const science = [...acceptedScience.values()].reduce((a, b) => a + b, 0);
@@ -1098,10 +1098,7 @@ function renderCourseSheet() {
     (id ? ' id="' + id + '" class="program-courses"' : "") + ">" + rows.join("") + "</tbody>");
   const foundation = byGroup("foundation");
   const science = byGroup("science");
-  const scienceNotes = [
-    `화학·생물·통계 중 ${graduation.scienceFields}분야에서 각 4학점 인정.`,
-    "화학 1과 화학실험 1처럼 짝이 맞는 이론과 실험을 같은 학기에 배치해야 졸업 학점으로 인정됨."
-  ];
+  const scienceNotes = [];
   for (const course of science) {
     const offering = recentOfferingNote(course);
     if (offering) scienceNotes.push(course.name + " · " + offering);
@@ -1233,12 +1230,6 @@ function renderCourseTotals({rows, programRows, sharedOutside, overlapStatus, bl
   }
   document.querySelectorAll("[data-sum]").forEach(cell => {
     cell.textContent = fmt(values[cell.dataset.sum] ?? 0);
-    if (cell.dataset.sum === "science") {
-      const recognized = document.createElement("small");
-      recognized.className = "course-area-note";
-      recognized.textContent = `졸업 인정 ${fmt(a.science)}학점`;
-      cell.append(recognized);
-    }
   });
   const count = document.querySelector("[data-overlap-count]");
   if (count) count.textContent = "중복 " + sharedOutside.length + "/" + graduation.overlapCourseLimit;
