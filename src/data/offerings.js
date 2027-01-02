@@ -20,61 +20,61 @@ export const courseSchedules = {
   "roadmap-7": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }, // 외국어 교과목 1
   "roadmap-8": { terms: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }, // 외국어 교과목 2
   "roadmap-9": { terms: [1, 2, 3, 4] }, // 수학 1
-  "roadmap-10": { terms: [1, 2, 3, 4] }, // 수학연습 1
+  "roadmap-10": { terms: [1, 2, 3, 4, 5, 6, 7, 8] }, // 수학연습 1
   "roadmap-11": { terms: [2, 3, 4, 5, 6] }, // 수학 2
-  "roadmap-12": { terms: [2, 3, 4, 5, 6] }, // 수학연습 2
+  "roadmap-12": { terms: [2, 3, 4, 5, 6, 7, 8, 9] }, // 수학연습 2
   "roadmap-13": { terms: [1, 2, 4, 5] }, // 물리학 1
-  "roadmap-14": { terms: [1, 5] }, // 물리학실험 1
+  "roadmap-14": { terms: [1, 5, 9, 13] }, // 물리학실험 1
   "roadmap-15": { terms: [2, 3, 4, 6, 7, 8] }, // 물리학 2
-  "roadmap-16": { terms: [3, 7] }, // 물리학실험 2
+  "roadmap-16": { terms: [3, 7, 11, 15] }, // 물리학실험 2
   "roadmap-17": { terms: [1, 5] }, // 컴퓨터의 개념 및 실습
-  "roadmap-18": { terms: [3, 5] }, // 공학수학 1
-  "roadmap-19": { terms: [5, 7] }, // 공학수학 2
+  "roadmap-18": { terms: [3, 4, 5] }, // 공학수학 1
+  "roadmap-19": { terms: [5, 6, 7] }, // 공학수학 2
   "roadmap-20": { terms: [1, 3, 5, 7, 9] }, // 화학
-  "roadmap-21": { terms: [1, 3, 5, 7, 9] }, // 화학실험
-  "roadmap-22": { terms: [1, 5, 9] }, // 화학 1
-  "roadmap-23": { terms: [1, 5, 9] }, // 화학실험 1
-  "roadmap-24": { terms: [3, 7] }, // 화학 2
-  "roadmap-25": { terms: [3, 7] }, // 화학실험 2
+  "roadmap-21": { terms: [1, 3, 5, 7, 9, 11, 13, 15] }, // 화학실험
+  "roadmap-22": { terms: [1, 5, 9, 13] }, // 화학 1
+  "roadmap-23": { terms: [1, 5, 9, 13] }, // 화학실험 1
+  "roadmap-24": { terms: [3, 7, 11, 15] }, // 화학 2
+  "roadmap-25": { terms: [3, 7, 11, 15] }, // 화학실험 2
   "roadmap-26": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, // 생물학
   "roadmap-27": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, // 생물학실험
   "roadmap-28": { terms: [1, 2, 4, 5, 6, 8, 9] }, // 생물학 1
-  "roadmap-29": { terms: [1, 5, 9] }, // 생물학실험 1
-  "roadmap-30": { terms: [3, 7] }, // 생물학 2
-  "roadmap-31": { terms: [3, 7] }, // 생물학실험 2
-  "roadmap-32": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, // 통계학
-  "roadmap-33": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, // 통계학실험
+  "roadmap-29": { terms: [1, 5, 9, 13] }, // 생물학실험 1
+  "roadmap-30": { terms: [3, 7, 11, 15] }, // 생물학 2
+  "roadmap-31": { terms: [3, 7, 11, 15] }, // 생물학실험 2
+  "roadmap-32": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }, // 통계학
+  "roadmap-33": { terms: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }, // 통계학실험
   // 전기·정보공학부 학생회 로드맵의 권장 배치와 학부 공지·LikeSNU의 최근 개설을 대조했습니다.
   // 2026학번 이수과목 확인표: https://ece.snu.ac.kr/academics/undergraduate/requirements?md=download&seqidx=30
   // 2026-1학기 학부 공지: https://ece.snu.ac.kr/community/academics?bbsidx=57374&md=v
   // 2026-2학기 학부 공지: https://ece.snu.ac.kr/community/academics?bbsidx=57911&md=v
   // 과목번호별 개설 이력: https://likesnu.snu.ac.kr/usr/course/courseDetail.do?course_cd=
   "roadmap-40": { terms: [5, 7], offeringNotice: "최근 개설은 개론 과목별로 확인" }, // 공학개론
-  "roadmap-41": { terms: [7], recent: "2026-2학기" }, // 논리설계 및 실험
-  "roadmap-42": { terms: [7], recent: "2026-2학기" }, // 기초전자기학 및 연습
-  "roadmap-43": { terms: [9], recent: "2026-1학기" }, // 기초전자회로 및 실험
-  "roadmap-44": { terms: [5], recent: "2026-1학기" }, // 기초회로이론 및 실험
+  "roadmap-41": { terms: [7, 11], recent: "2026-2학기" }, // 논리설계 및 실험
+  "roadmap-42": { terms: [7, 11], recent: "2026-2학기" }, // 기초전자기학 및 연습
+  "roadmap-43": { terms: [9, 13], recent: "2026-1학기" }, // 기초전자회로 및 실험
+  "roadmap-44": { terms: [5, 7], recent: "2026-1학기" }, // 기초회로이론 및 실험
   "roadmap-45": { terms: [5], recent: "2026-1학기" }, // 전기·정보세미나 1
   "roadmap-46": { terms: [11], recent: "2026-2학기" }, // 전기·정보세미나 2
   "roadmap-47": { terms: [13, 15], recent: "2026-2학기" }, // 전기·정보세미나 3
   "roadmap-48": { terms: [13, 15], recent: "2026-2학기" }, // 전기공학설계프로젝트
-  "roadmap-49": { terms: [9], recent: "2026-1학기" }, // 신호 및 시스템
-  "roadmap-50": { terms: [5], recent: "2026-2학기" }, // 프로그래밍방법론
+  "roadmap-49": { terms: [5, 9], recent: "2026-1학기" }, // 신호 및 시스템
+  "roadmap-50": { terms: [3, 5, 7], recent: "2026-2학기" }, // 프로그래밍방법론
   "roadmap-51": { terms: [3], recent: "2026-2학기", offeringNotice: "전기·정보공학부 개설 분반으로 이수" }, // 창의공학설계
-  "roadmap-52": { terms: [9], recent: "2026-1학기" }, // 전자기학
-  "roadmap-53": { terms: [11], recent: "2026-2학기" }, // 아날로그전자회로
-  "roadmap-54": { terms: [9], recent: "2026-1학기" }, // 전력 및 에너지시스템의 기초
+  "roadmap-52": { terms: [9, 13], recent: "2026-1학기" }, // 전자기학
+  "roadmap-53": { terms: [11, 15], recent: "2026-2학기" }, // 아날로그전자회로
+  "roadmap-54": { terms: [9, 13], recent: "2026-1학기" }, // 전력 및 에너지시스템의 기초
   "roadmap-55": { terms: [9], recent: "2026-1학기" }, // 컴퓨터조직론
   "roadmap-56": { terms: [9], recent: "2026-1학기" }, // 양자역학의 응용
   "roadmap-57": { terms: [11], recent: "2026-2학기" }, // 전기에너지변환
   "roadmap-58": { terms: [11], recent: "2026-2학기" }, // 제어공학개론
   "roadmap-59": { terms: [11], recent: "2026-2학기" }, // 반도체소자
   "roadmap-60": { terms: [7], recent: "2026-2학기", offeringNotice: "2026년은 경과조치로 1·2학기 개설, 2027년부터 2학기 개설" }, // 확률변수 및 확률과정의 기초
-  "roadmap-61": { terms: [11], recent: "2026-2학기" }, // 디지털 시스템 설계 및 실험
-  "roadmap-62": { terms: [11], recent: "2026-2학기" }, // 통신의 기초
+  "roadmap-61": { terms: [11, 15], recent: "2026-2학기" }, // 디지털 시스템 설계 및 실험
+  "roadmap-62": { terms: [11, 15], recent: "2026-2학기" }, // 통신의 기초
   "roadmap-63": { terms: [7], recent: "2026-2학기" }, // 자료구조의 기초
   "roadmap-64": { terms: [11], recent: "2026-2학기" }, // 생체전기정보공학
-  "M2608.003200": { terms: [7], recent: "2026-2학기" }, // 회로 이론 및 실험
+  "M2608.003200": { terms: [7, 11], recent: "2026-2학기" }, // 회로 이론 및 실험
   "roadmap-82": { terms: [1] }, // 관악모둠강좌: 공동체
   "roadmap-83": { terms: [3] }, // 학생자율세미나: 거주와 배움
   "V10.101": { terms: [1, 3, 5, 7, 9, 11, 13, 15] }, // 베리타스 강좌 1: 기후위기와 인류
